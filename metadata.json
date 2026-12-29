@@ -1,0 +1,6 @@
+{
+  "name": "Railway TA",
+  "description": "Indian Railways TA Bill (GA 31), Conveyance Bill, Breakdown, Duty Diary & Print Preview app",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

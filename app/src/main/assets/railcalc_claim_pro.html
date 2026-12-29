@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RailCalc &amp; Claim Pro — Indian Railways Calculator &amp; Claim Generator</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% Offline, Zero External CDNs)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --rail-navy: #0a3668;
+      --rail-blue: #14539a;
+      --rail-blue-bg: #e0ecff;
+      --rail-gold: #d97706;
+      --rail-gold-bg: #fef3c7;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --calc-btn: #f8fafc;
+      --calc-op: #e0ecff;
+      --calc-eq: #0a3668;
+      --shadow: 0 2px 8px rgba(10, 54, 104, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-card: #151e32;
+      --bg-sub: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --rail-navy: #1d4ed8;
+      --rail-blue: #3b82f6;
+      --rail-blue-bg: #1e3a8a;
+      --rail-gold: #f59e0b;
+      --rail-gold-bg: #451a03;
+      --success: #10b981;
+      --success-bg: #064e3b;
+      --danger: #ef4444;
+      --danger-bg: #450a0a;
+      --calc-btn: #1e293b;
+      --calc-op: #172554;
+      --calc-eq: #2563eb;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER & ONE-CLICK MULTI-LANGUAGE BAR
+       ========================================================================== */
+    .top-header {
+      background: linear-gradient(135deg, #07264a 0%, #0e4482 100%);
+      color: #ffffff;
+      padding: 12px 14px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Language Quick Switcher Bar */
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      overflow-x: auto;
+    }
+
+    .lang-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lang-pill.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #0f172a;
+    }
+
+    .lang-select {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .lang-select option {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Month & Profile Sub-bar */
+    .sub-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sub-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-bar input[type="month"] {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. CONTAINER, CARDS, FORMS & BUTTONS
+       ========================================================================== */
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeUp 0.16s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--rail-blue-bg);
+      color: var(--rail-blue);
+    }
+
+    html.dark .badge {
+      color: #93c5fd;
+    }
+
+    .badge-gold {
+      background: var(--rail-gold-bg);
+      color: var(--rail-gold);
+    }
+
+    .formula-box {
+      background: var(--bg-sub);
+      border-left: 3px solid var(--rail-gold);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .formula-box strong {
+      color: var(--text-main);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--rail-blue);
+    }
+
+    .input-plus {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-plus select, .input-plus input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-plus {
+      width: 38px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rail-blue);
+      background: var(--rail-blue-bg);
+      color: var(--rail-blue);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    html.dark .btn-plus {
+      color: #93c5fd;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--rail-navy); color: #ffffff; }
+    .btn-gold { background: var(--rail-gold); color: #ffffff; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-main); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* KPI Summary Boxes */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .kpi-box.accent {
+      background: linear-gradient(135deg, #0a3668 0%, #16559c 100%);
+      color: #ffffff;
+      border-color: #0a3668;
+    }
+
+    .kpi-box.accent .kpi-lbl { color: #cbd5e1; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    /* Sub-tabs inside Duty & Mileage */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .sub-tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--rail-navy);
+      color: #ffffff;
+      border-color: var(--rail-navy);
+    }
+
+    /* ==========================================================================
+       4. SCIENTIFIC CALCULATOR STYLING
+       ========================================================================== */
+    .sci-screen {
+      background: var(--bg-sub);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .sci-expr {
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 20px;
+      word-break: break-all;
+    }
+
+    .sci-result {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .sci-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sci-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .sci-btn {
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--calc-btn);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sci-btn:active { transform: scale(0.95); }
+    .sci-btn.op { background: var(--calc-op); color: var(--rail-blue); }
+    html.dark .sci-btn.op { color: #93c5fd; }
+    .sci-btn.num { font-size: 16px; background: var(--bg-card); }
+    .sci-btn.eq { background: var(--calc-eq); color: #ffffff; border-color: var(--calc-eq); font-size: 17px; }
+    .sci-btn.clr { background: var(--danger-bg); color: var(--danger); }
+
+    .history-tape {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--bg-sub);
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       5. TABLES & LOG LISTS
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid var(--border-soft);
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--bg-sub);
+      font-weight: 700;
+    }
+
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       6. BOTTOM 6-TAB NAVIGATION BAR
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 45;
+      padding-bottom: env(safe-area-inset-bottom, 2px);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--rail-blue);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 3px;
+      background: var(--rail-gold);
+      border-radius: 0 0 3px 3px;
+    }
+
+    /* ==========================================================================
+       7. MODALS, PIN OVERLAY & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #062140 0%, #0d3c73 100%);
+      color: #ffffff;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-overlay.active { display: flex; }
+
+    .pin-dots { display: flex; gap: 12px; margin: 18px 0 22px; }
+    .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #f59e0b; }
+    .pin-dot.filled { background: #f59e0b; }
+
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; }
+    .pin-key {
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 95;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==========================================================================
+       8. OFFICIAL A4 PRINT / PDF VOUCHER STYLING
+       ========================================================================== */
+    .a4-sheet {
+      background: #ffffff;
+      color: #000000;
+      padding: 18px;
+      border: 1px solid #94a3b8;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .a4-head {
+      text-align: center;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .a4-head h2 { font-size: 15px; text-transform: uppercase; }
+    .a4-head h3 { font-size: 13px; margin-top: 2px; }
+    .a4-head p { font-size: 11px; font-style: italic; }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+
+    .a4-table th, .a4-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .a4-table th { background: #f1f5f9; text-align: center; font-size: 11px; }
+    .a4-table td.num, .a4-table th.num { text-align: right; }
+    .a4-table td.ctr { text-align: center; }
+
+    .a4-sigs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 32px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .a4-sig-line { border-top: 1px solid #000000; padding-top: 4px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #a4PrintZone, #a4PrintZone * { visibility: visible; }
+      #a4PrintZone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        padding: 6mm;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       4-DIGIT PIN LOCK SCREEN
+       ======================================================================== -->
+  <div id="pinOverlay" class="pin-overlay">
+    <h2 style="font-size:18px;font-weight:800;">RailCalc &amp; Claim Pro</h2>
+    <p id="pinMsg" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Enter 4-Digit PIN to Unlock</p>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" onclick="pinDigit('1')">1</button>
+      <button type="button" class="pin-key" onclick="pinDigit('2')">2</button>
+      <button type="button" class="pin-key" onclick="pinDigit('3')">3</button>
+      <button type="button" class="pin-key" onclick="pinDigit('4')">4</button>
+      <button type="button" class="pin-key" onclick="pinDigit('5')">5</button>
+      <button type="button" class="pin-key" onclick="pinDigit('6')">6</button>
+      <button type="button" class="pin-key" onclick="pinDigit('7')">7</button>
+      <button type="button" class="pin-key" onclick="pinDigit('8')">8</button>
+      <button type="button" class="pin-key" onclick="pinDigit('9')">9</button>
+      <button type="button" class="pin-key" style="font-size:12px;" onclick="pinClear()">CLR</button>
+      <button type="button" class="pin-key" onclick="pinDigit('0')">0</button>
+      <button type="button" class="pin-key" style="font-size:14px;" onclick="pinBack()">⌫</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOP HEADER & ONE-CLICK 12-LANGUAGE BAR
+       ======================================================================== -->
+  <header class="top-header no-print">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+            <rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M12 3v8M7 18l-2 3M17 18l2 3"/>
+            <circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="hdrTitle">RailCalc &amp; Claim Pro</h1>
+          <p id="hdrSub">All-in-One Indian Railways &amp; Scientific App</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button type="button" class="tool-btn" onclick="openProfileModal()" data-i18n="btn_profile">Profile</button>
+        <button type="button" class="tool-btn" id="lockBtn" style="display:none;" onclick="lockScreen()" title="Lock">🔒</button>
+        <button type="button" class="tool-btn" onclick="toggleTheme()" title="Theme">🌓</button>
+      </div>
+    </div>
+
+    <!-- One-Click Multi-Language Selector -->
+    <div class="lang-bar">
+      <button type="button" class="lang-pill active" data-lang="en" onclick="setLanguage('en')">English</button>
+      <button type="button" class="lang-pill" data-lang="hi" onclick="setLanguage('hi')">हिन्दी</button>
+      <button type="button" class="lang-pill" data-lang="hg" onclick="setLanguage('hg')">Hinglish</button>
+      <select id="moreLangSelect" class="lang-select" onchange="setLanguage(this.value)" aria-label="More Languages">
+        <option value="en">🌐 More Languages (12)</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="hg">Hinglish (Hindi+Eng)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="or">ଓଡ଼ਿਆ (Odia)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- MONTH & QUICK PROFILE STRIP -->
+  <div class="sub-bar no-print">
+    <div class="sub-bar-left">
+      <span style="font-size:11px;font-weight:700;color:var(--text-muted);" data-i18n="lbl_month">Claim Month:</span>
+      <input type="month" id="claimMonth" onchange="recalcAll()" />
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="openPinModal()" data-i18n="btn_pin">PIN Lock</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="exportBackup()" data-i18n="btn_backup">Backup</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- ======================================================================
+         TAB 1: SCIENTIFIC CALCULATOR
+         ====================================================================== -->
+    <section id="panel-sci" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="sci_title">Scientific Calculator</div>
+          <span class="badge" id="sciModeBadge">DEG</span>
+        </div>
+
+        <div class="sci-screen">
+          <div class="sci-expr" id="sciExpr">0</div>
+          <div class="sci-result" id="sciResult">0</div>
+        </div>
+
+        <div class="sci-status">
+          <div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleDegRad()" id="degRadBtn">DEG / RAD</button>
+            <span style="margin-left:6px;color:var(--text-muted);" id="memIndicator">M: 0</span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="memAction('MC')">MC</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="memAction('MR')">MR</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="memAction('M+')">M+</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="memAction('M-')">M-</button>
+          </div>
+        </div>
+
+        <div class="sci-grid">
+          <button type="button" class="sci-btn op" onclick="sciFn('sin')">sin</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('cos')">cos</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('tan')">tan</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('log')">log</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('ln')">ln</button>
+
+          <button type="button" class="sci-btn op" onclick="sciFn('asin')">sin⁻¹</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('acos')">cos⁻¹</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('atan')">tan⁻¹</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('sqrt')">√</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('sq')">x²</button>
+
+          <button type="button" class="sci-btn op" onclick="sciAppend('^')">xʸ</button>
+          <button type="button" class="sci-btn op" onclick="sciFn('inv')">1/x</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('(')">(</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend(')')">)</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('%')">%</button>
+
+          <button type="button" class="sci-btn num" onclick="sciAppend('7')">7</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('8')">8</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('9')">9</button>
+          <button type="button" class="sci-btn clr" onclick="sciBack()">DEL</button>
+          <button type="button" class="sci-btn clr" onclick="sciClear()">AC</button>
+
+          <button type="button" class="sci-btn num" onclick="sciAppend('4')">4</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('5')">5</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('6')">6</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('*')">×</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('/')">÷</button>
+
+          <button type="button" class="sci-btn num" onclick="sciAppend('1')">1</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('2')">2</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('3')">3</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('+')">+</button>
+          <button type="button" class="sci-btn op" onclick="sciAppend('-')">−</button>
+
+          <button type="button" class="sci-btn op" onclick="sciConst('PI')">π</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('0')">0</button>
+          <button type="button" class="sci-btn num" onclick="sciAppend('.')">.</button>
+          <button type="button" class="sci-btn op" onclick="sciConst('E')">e</button>
+          <button type="button" class="sci-btn eq" onclick="sciEval()">=</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="sci_hist">Calculation History</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearSciHistory()">Clear</button>
+        </div>
+        <div id="sciHistoryList" class="history-tape"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: SALARY, DA, HRA, TA & NPS/UPS CALCULATOR
+         ====================================================================== -->
+    <section id="panel-sal" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="sal_title">Salary, DA, HRA, TA &amp; NPS/UPS</div>
+          <span class="badge badge-gold">7th CPC</span>
+        </div>
+
+        <div class="formula-box" id="salFormulaHint">
+          <strong>Formula:</strong> Running Basic = Basic + 30% Pay Element | DA = Basic × DA% | HRA = Basic × (X:30%, Y:20%, Z:10%) | Total TA = Base TA + DA on TA | NPS = 10% of (Basic + DA).
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label data-i18n="lbl_staff_type">Staff Category</label>
+            <select id="salStaffType" class="form-control" onchange="calcSalaryTab()">
+              <option value="stationary">Stationary Staff (TRD / Tech / Engg / Optg)</option>
+              <option value="running">Running Staff (Loco Pilot / ALP / Guard — +30%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_basic">Basic Pay (₹)</label>
+            <input type="number" id="salBasic" class="form-control" placeholder="e.g., 29200" oninput="calcSalaryTab()" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_da_pct">Dearness Allowance (DA %)</label>
+            <input type="number" step="0.1" id="salDaPct" class="form-control" value="53" oninput="calcSalaryTab()" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_hra_class">HRA City Classification</label>
+            <select id="salHraClass" class="form-control" onchange="calcSalaryTab()">
+              <option value="30">X Class City (Metro — 30%)</option>
+              <option value="20" selected>Y Class City (Bhopal/JBP/Indore — 20%)</option>
+              <option value="10">Z Class City (Other Towns — 10%)</option>
+              <option value="0">Railway Quarters Occupied (0% HRA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_base_ta">Base Transport Allowance (₹)</label>
+            <select id="salBaseTa" class="form-control" onchange="calcSalaryTab()">
+              <option value="900">Level 1–2 Other City (₹900 + DA)</option>
+              <option value="1350">Level 1–2 Higher TPTA City (₹1,350 + DA)</option>
+              <option value="1800" selected>Level 3–8 Other City (₹1,800 + DA)</option>
+              <option value="3600">Level 3–8 Higher TPTA City (₹3,600 + DA)</option>
+              <option value="3600">Level 9+ Other City (₹3,600 + DA)</option>
+              <option value="7200">Level 9+ Higher TPTA City (₹7,200 + DA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_pension">Pension Scheme (NPS / UPS)</label>
+            <select id="salPension" class="form-control" onchange="calcSalaryTab()">
+              <option value="nps">NPS (Emp 10% + Govt 14%)</option>
+              <option value="ups">UPS (Emp 10% + Govt 18.5%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top:14px;">
+          <div class="kpi-box">
+            <div class="kpi-lbl" data-i18n="kpi_da">DA Amount</div>
+            <div class="kpi-val" id="resSalDa">₹0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl" data-i18n="kpi_hra">HRA Amount</div>
+            <div class="kpi-val" id="resSalHra">₹0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl" data-i18n="kpi_ta">Total TA + DA</div>
+            <div class="kpi-val" id="resSalTa">₹0</div>
+          </div>
+          <div class="kpi-box accent">
+            <div class="kpi-lbl" data-i18n="kpi_gross">Gross Salary</div>
+            <div class="kpi-val" id="resSalGross">₹0</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pay Component</th>
+                <th>Formula / Rule Applied</th>
+                <th class="num">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="salBreakdownBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: DAY, NIGHT (NDA), OVERTIME (OTA) & TOUR TA / CONVEYANCE
+         ====================================================================== -->
+    <section id="panel-duty" class="tab-panel">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" onclick="switchDutySub('ota')" id="subBtnOta" data-i18n="sub_ota">Overtime (OTA)</button>
+        <button type="button" class="sub-tab-btn" onclick="switchDutySub('nda')" id="subBtnNda" data-i18n="sub_nda">Night Duty (NDA)</button>
+        <button type="button" class="sub-tab-btn" onclick="switchDutySub('ta')" id="subBtnTa" data-i18n="sub_ta">Tour TA &amp; Conv.</button>
+      </div>
+
+      <!-- SUB-PANEL 3A: OVERTIME ALLOWANCE (HOER) -->
+      <div id="duty-ota">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="ota_title">Overtime Allowance (HOER Rules)</div>
+            <span class="badge" id="otaRateTag">Rate: ₹0/hr</span>
+          </div>
+          <div class="formula-box">
+            <strong>HOER Formula:</strong> Hourly Rate = ⌊(Basic + DA + TA) ÷ Monthly Roster Hrs (208h)⌋.
+            <br>Rounding: &lt;15m = 0h | 15–44m = 0.5h | 45–60m = 1.0h. 1.5× (Non-Stat) &amp; 2.0× (Statutory).
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label data-i18n="lbl_date">Date</label>
+              <input type="date" id="otaDate" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lbl_from">Extra Duty From</label>
+              <input type="time" id="otaFrom" class="form-control" onchange="calcOtaPreview()" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lbl_to">Extra Duty To</label>
+              <input type="time" id="otaTo" class="form-control" onchange="calcOtaPreview()" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="form-group">
+              <label>Rostered Shift</label>
+              <input type="text" id="otaShift" class="form-control" placeholder="e.g., 08:00-16:00" />
+            </div>
+            <div class="form-group">
+              <label>1.5× Non-Stat Hrs</label>
+              <input type="number" step="0.5" min="0" id="ota15" class="form-control" value="0" />
+            </div>
+            <div class="form-group">
+              <label>2.0× Statutory Hrs</label>
+              <input type="number" step="0.5" min="0" id="ota20" class="form-control" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label data-i18n="lbl_reason">Reason / Nature of Duty</label>
+            <div class="input-plus">
+              <select id="otaReasonSel" class="form-control"></select>
+              <button type="button" class="btn-plus" onclick="openAddItemModal('reason')" title="Add Custom Reason">+</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="addOtaEntry()" data-i18n="btn_add_ota">+ Add to OT Claim Log</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Monthly OT Claim Log (<span id="otaTotalBadge">0 hrs | ₹0</span>)</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Reason</th>
+                  <th class="num">1.5×</th>
+                  <th class="num">2.0×</th>
+                  <th class="num">Amt (₹)</th>
+                  <th>Del</th>
+                </tr>
+              </thead>
+              <tbody id="otaLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3B: NIGHT DUTY ALLOWANCE (NDA) -->
+      <div id="duty-nda" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="nda_title">Night Duty Allowance (22:00 – 06:00)</div>
+            <span class="badge badge-gold">10m / hr Weightage</span>
+          </div>
+          <div class="formula-box">
+            <strong>NDA Formula:</strong> Night Hours (22:00 to 06:00) × (10/60) = Weighted Hours.
+            <br>Hourly NDA Rate = (Basic Pay + DA) ÷ 200. Total NDA = Weighted Hours × Hourly Rate.
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Shift Sign-On Time</label>
+              <input type="time" id="ndaStart" class="form-control" value="22:00" oninput="calcNda()" />
+            </div>
+            <div class="form-group">
+              <label>Shift Sign-Off Time</label>
+              <input type="time" id="ndaEnd" class="form-control" value="06:00" oninput="calcNda()" />
+            </div>
+            <div class="form-group">
+              <label>No. of Night Duties in Month</label>
+              <input type="number" min="1" id="ndaDays" class="form-control" value="1" oninput="calcNda()" />
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-top:12px;margin-bottom:0;">
+            <div class="kpi-box">
+              <div class="kpi-lbl">Night Hrs / Duty</div>
+              <div class="kpi-val" id="resNdaHrs">8.00 h</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">Weighted Hrs</div>
+              <div class="kpi-val" id="resNdaWeight">1.33 h</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">NDA Hourly Rate</div>
+              <div class="kpi-val" id="resNdaRate">₹0/hr</div>
+            </div>
+            <div class="kpi-box accent">
+              <div class="kpi-lbl">Total NDA Claim</div>
+              <div class="kpi-val" id="resNdaTotal">₹0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3C: TOUR TA & CONVEYANCE -->
+      <div id="duty-ta" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="ta_title">Travelling Allowance (Tour TA &gt;8 km)</div>
+            <span class="badge">30% / 70% / 100%</span>
+          </div>
+          <div class="formula-box">
+            <strong>Railway Tour TA Rule (&gt;8 km from HQ):</strong> Absence &lt; 6 hrs = <strong>30%</strong> | 6 to 12 hrs = <strong>70%</strong> | &gt; 12 hrs = <strong>100%</strong> of Daily Rate (Level 1–5: ₹625, Level 6–8: ₹1,000).
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="taDate" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>From – To Station (&gt;8 km)</label>
+              <input type="text" id="taPlace" class="form-control" placeholder="e.g., BPL to ET" />
+            </div>
+            <div class="form-group">
+              <label>Daily TA Rate (₹)</label>
+              <input type="number" id="taDailyRate" class="form-control" value="625" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="form-group">
+              <label>Absence Hours</label>
+              <input type="number" step="0.5" min="0" id="taAbsHrs" class="form-control" value="13" />
+            </div>
+            <div class="form-group">
+              <label>Local Conveyance KM (≤8 km)</label>
+              <input type="number" min="0" id="taConvKm" class="form-control" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Conveyance Rate (₹/km)</label>
+              <input type="number" step="0.5" min="0" id="taConvRate" class="form-control" value="8" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="addTaEntry()">+ Add to Tour TA / Conv. Log</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Monthly Tour TA Log (<span id="taTotalBadge">₹0</span>)</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Place</th>
+                  <th class="num">Hrs (Slab)</th>
+                  <th class="num">Tour TA</th>
+                  <th class="num">Conv.</th>
+                  <th class="num">Total</th>
+                  <th>Del</th>
+                </tr>
+              </thead>
+              <tbody id="taLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: LOCO MILEAGE (KMA / ALK / BRA) & EXTRA BHATE
+         ====================================================================== -->
+    <section id="panel-kma" class="tab-panel">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" onclick="switchKmaSub('mileage')" id="subBtnMile" data-i18n="sub_mile">Loco Mileage (KMA)</button>
+        <button type="button" class="sub-tab-btn" onclick="switchKmaSub('extra')" id="subBtnExtra" data-i18n="sub_extra">Extra Bhate (+)</button>
+      </div>
+
+      <!-- SUB-PANEL 4A: LOCO PILOT MILEAGE (KMA / ALK / BRA) -->
+      <div id="kma-mileage">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="kma_title">Loco Pilot Mileage (KMA / ALK / BRA)</div>
+            <span class="badge badge-gold" id="kmaRateTag">₹530 / 100km</span>
+          </div>
+          <div class="formula-box">
+            <strong>Mileage Formula:</strong> KMA = (Payable KM ÷ 100) × Rate | ALK = Days × 160 km | Breach of Rest (BRA) = Short Rest Hrs × 2 × Running OT Rate.
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>Quick Section Route Preset</label>
+            <div class="input-plus">
+              <select id="routePresetSel" class="form-control" onchange="applyRoutePreset()">
+                <option value="">-- Select Saved Route --</option>
+              </select>
+              <button type="button" class="btn-plus" onclick="openAddItemModal('route')" title="Add New Route">+</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Trip Date</label>
+              <input type="date" id="kmaDate" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Train No.</label>
+              <input type="text" id="kmaTrain" class="form-control" placeholder="e.g., 12155 / Goods" />
+            </div>
+            <div class="form-group">
+              <label>Loco No.</label>
+              <input type="text" id="kmaLoco" class="form-control" placeholder="e.g., WAP-7 37120" />
+            </div>
+          </div>
+
+          <div class="row-2" style="margin-top:10px;">
+            <div class="form-group">
+              <label>From Station</label>
+              <input type="text" id="kmaFrom" class="form-control" placeholder="BPL" />
+            </div>
+            <div class="form-group">
+              <label>To Station</label>
+              <input type="text" id="kmaTo" class="form-control" placeholder="ET" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="form-group">
+              <label>Sign-On</label>
+              <input type="time" id="kmaOn" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Sign-Off</label>
+              <input type="time" id="kmaOff" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Actual KM</label>
+              <input type="number" min="0" id="kmaActKm" class="form-control" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="form-group">
+              <label>Shunting / Ghat KM</label>
+              <input type="number" min="0" id="kmaShuntKm" class="form-control" value="0" />
+            </div>
+            <div class="form-group">
+              <label>ALK Days (160km/d)</label>
+              <input type="number" step="0.5" min="0" id="kmaAlk" class="form-control" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Breach of Rest Hrs</label>
+              <input type="number" step="0.5" min="0" id="kmaBra" class="form-control" value="0" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="addKmaEntry()" data-i18n="btn_add_kma">+ Add to Mileage Log</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Monthly Mileage Log (<span id="kmaTotalBadge">0 km | ₹0</span>)</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Train</th>
+                  <th>Section</th>
+                  <th class="num">KM</th>
+                  <th class="num">ALK/BRA</th>
+                  <th class="num">Amt (₹)</th>
+                  <th>Del</th>
+                </tr>
+              </thead>
+              <tbody id="kmaLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 4B: EXTRA RAILWAY BHATE (+ CUSTOM ALLOWANCE BUILDER) -->
+      <div id="kma-extra" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="extra_title">Extra Railway Allowances (Bhate)</div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openAddItemModal('bhata')">+ Custom Bhata</button>
+          </div>
+          <div class="formula-box">
+            <strong>Standard Railway Bhate:</strong> NHA (National/Gazetted Holiday Duty), CEA (₹2,812.50/mo per child), Dress Allowance (₹6,250/yr), Breakdown Allowance, Risk &amp; Hardship Allowance.
+          </div>
+
+          <div id="extraAllowancesList" class="grid-2"></div>
+
+          <div class="kpi-grid" style="margin-top:12px;margin-bottom:0;">
+            <div class="kpi-box accent" style="grid-column: span 2;">
+              <div class="kpi-lbl">Total Selected Extra Bhate</div>
+              <div class="kpi-val" id="resExtraTotal">₹0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 5: INCOME TAX ESTIMATOR (NEW REGIME vs OLD REGIME)
+         ====================================================================== -->
+    <section id="panel-tax" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="tax_title">Income Tax Estimator (New vs Old Regime)</div>
+          <span class="badge">FY 2025-26 / 2026-27</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Railway Tax Rule:</strong> Tour TA &amp; Conveyance = 100% Exempt. Running KMA = 70% Exempt (max ₹10,000/mo u/s 10(14)). Standard Deduction = ₹75,000 (New Regime) / ₹50,000 (Old Regime).
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="syncTaxFromCalculators()">↻ Auto-Fill From Salary &amp; Claims</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Annual Basic + DA + HRA + TA (₹)</label>
+            <input type="number" id="taxAnnualSal" class="form-control" value="650000" oninput="calcIncomeTax()" />
+          </div>
+          <div class="form-group">
+            <label>Annual OTA + NDA + NHA + Bonus (₹)</label>
+            <input type="number" id="taxAnnualOt" class="form-control" value="45000" oninput="calcIncomeTax()" />
+          </div>
+          <div class="form-group">
+            <label>Annual Running KMA Received (₹)</label>
+            <input type="number" id="taxAnnualKma" class="form-control" value="0" oninput="calcIncomeTax()" />
+          </div>
+          <div class="form-group">
+            <label>Old Regime: 80C + 80CCD(1B) + 80D (₹)</label>
+            <input type="number" id="taxOld80c" class="form-control" value="150000" oninput="calcIncomeTax()" />
+          </div>
+          <div class="form-group">
+            <label>Old Regime: HRA Exemption u/s 10(13A) (₹)</label>
+            <input type="number" id="taxOldHra" class="form-control" value="0" oninput="calcIncomeTax()" />
+          </div>
+          <div class="form-group">
+            <label>Professional Tax / Other Ded. (₹)</label>
+            <input type="number" id="taxProfTax" class="form-control" value="2400" oninput="calcIncomeTax()" />
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top:14px;">
+          <div class="kpi-box">
+            <div class="kpi-lbl">Gross Annual Income</div>
+            <div class="kpi-val" id="resTaxGross">₹0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">KMA 70% Exempt</div>
+            <div class="kpi-val" id="resTaxKmaEx">₹0</div>
+          </div>
+          <div class="kpi-box accent">
+            <div class="kpi-lbl">New Regime Tax</div>
+            <div class="kpi-val" id="resTaxNew">₹0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Old Regime Tax</div>
+            <div class="kpi-val" id="resTaxOld">₹0</div>
+          </div>
+        </div>
+
+        <div id="taxRecommendation" class="formula-box" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 6: OFFICIAL A4 CLAIM VOUCHERS & FORMULA REFERENCE BOOK
+         ====================================================================== -->
+    <section id="panel-print" class="tab-panel">
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title" data-i18n="print_title">Official A4 Claim Vouchers (PDF / Print)</div>
+        </div>
+
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" onclick="renderA4Voucher('ota')" id="vBtnOta">Form-A: Overtime (OTA)</button>
+          <button type="button" class="sub-tab-btn" onclick="renderA4Voucher('ta')" id="vBtnTa">Tour TA &amp; Conveyance</button>
+          <button type="button" class="sub-tab-btn" onclick="renderA4Voucher('kma')" id="vBtnKma">Loco Pilot Mileage (KMA)</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ Print / Save A4 PDF</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyVoucherSummary()">📋 Copy Summary Text</button>
+        </div>
+
+        <div id="a4PrintZone" class="a4-sheet"></div>
+      </div>
+
+      <!-- Complete Formula Reference Guide (Translated in Selected Language) -->
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title" data-i18n="ref_title">Indian Railways Rules &amp; Formulas Guide</div>
+        </div>
+        <div id="formulaGuideContent" style="font-size:13px;line-height:1.6;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       BOTTOM 6-TAB NAVIGATION BAR
+       ======================================================================== -->
+  <nav class="bottom-nav no-print">
+    <button type="button" class="nav-btn active" data-tab="sci" onclick="switchMainTab('sci')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>
+      <span data-i18n="nav_sci">Sci Calc</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="sal" onclick="switchMainTab('sal')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="nav_sal">Salary/DA</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="duty" onclick="switchMainTab('duty')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span data-i18n="nav_duty">OT/Night/TA</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="kma" onclick="switchMainTab('kma')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      <span data-i18n="nav_kma">Mileage+</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tax" onclick="switchMainTab('tax')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span data-i18n="nav_tax">Tax</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="print" onclick="switchMainTab('print')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span data-i18n="nav_print">A4 Forms</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       MODAL A: EMPLOYEE PROFILE (BLANK BY DEFAULT)
+       ======================================================================== -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">Employee Service Profile</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <form onsubmit="saveProfile(event)">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="pName" class="form-control" placeholder="Enter your name" required />
+          </div>
+          <div class="form-group">
+            <label>Designation &amp; Dept *</label>
+            <input type="text" id="pDesig" class="form-control" placeholder="e.g., Tech-2 (TRD) / Loco Pilot" required />
+          </div>
+          <div class="form-group">
+            <label>Zone &amp; Division</label>
+            <input type="text" id="pZone" class="form-control" placeholder="e.g., West Central Railway / BPL" />
+          </div>
+          <div class="form-group">
+            <label>Depot / Lobby / HQ</label>
+            <input type="text" id="pDepot" class="form-control" placeholder="e.g., Nishatpura (NSZ)" />
+          </div>
+          <div class="form-group">
+            <label>PF / HRMS / Crew ID</label>
+            <input type="text" id="pId" class="form-control" placeholder="Enter ID" />
+          </div>
+          <div class="form-group">
+            <label>Pay Level (7th CPC)</label>
+            <select id="pLevel" class="form-control">
+              <option value="">-- Select Level --</option>
+              <option value="Level 1">Level 1</option><option value="Level 2">Level 2</option>
+              <option value="Level 3">Level 3</option><option value="Level 4">Level 4</option>
+              <option value="Level 5">Level 5</option><option value="Level 6">Level 6</option>
+              <option value="Level 7">Level 7</option><option value="Level 8">Level 8</option>
+              <option value="Level 9">Level 9</option><option value="Level 10">Level 10</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Basic Pay (₹) *</label>
+            <input type="number" id="pBasic" class="form-control" placeholder="e.g., 29200" required />
+          </div>
+          <div class="form-group">
+            <label>DA %</label>
+            <input type="number" step="0.1" id="pDa" class="form-control" value="53" />
+          </div>
+          <div class="form-group">
+            <label>Base Transport Allowance (₹)</label>
+            <input type="number" id="pTa" class="form-control" placeholder="e.g., 1800" />
+          </div>
+          <div class="form-group">
+            <label>KMA Rate (₹ / 100 km)</label>
+            <input type="number" step="0.1" id="pKma" class="form-control" value="530" />
+          </div>
+          <div class="form-group">
+            <label>Tour TA Daily Rate (₹)</label>
+            <input type="number" id="pTourTa" class="form-control" value="625" />
+          </div>
+          <div class="form-group">
+            <label>HOER Monthly Roster Hrs</label>
+            <select id="pHoer" class="form-control">
+              <option value="208">Continuous (208 hrs/mo)</option>
+              <option value="182">Intensive (182 hrs/mo)</option>
+              <option value="260">Essentially Intermittent (260 hrs/mo)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary btn-block">Save Profile Offline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL B: CUSTOM ADD ITEM (+ REASON / + ROUTE / + BHATA)
+       ======================================================================== -->
+  <div id="addItemModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title" id="addItemTitle">Add Custom Item</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('addItemModal')">✕</button>
+      </div>
+      <div id="addReasonFields" style="display:none;">
+        <div class="form-group">
+          <label>New Overtime Duty Reason</label>
+          <input type="text" id="newReasonTxt" class="form-control" placeholder="e.g., OHE Breakdown Restoration" />
+        </div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" onclick="saveCustomReason()">Save Reason</button></div>
+      </div>
+      <div id="addRouteFields" style="display:none;">
+        <div class="row-2">
+          <div class="form-group"><label>From Station</label><input type="text" id="newRtFrom" class="form-control" placeholder="BPL" /></div>
+          <div class="form-group"><label>To Station</label><input type="text" id="newRtTo" class="form-control" placeholder="ET" /></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;"><label>Distance (KM)</label><input type="number" id="newRtKm" class="form-control" placeholder="92" /></div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" onclick="saveCustomRoute()">Save Route</button></div>
+      </div>
+      <div id="addBhataFields" style="display:none;">
+        <div class="form-group"><label>Allowance / Bhata Name</label><input type="text" id="newBhataName" class="form-control" placeholder="e.g., Tower Wagon / Breakdown Allowance" /></div>
+        <div class="form-group" style="margin-top:8px;"><label>Default Rate (₹)</label><input type="number" id="newBhataRate" class="form-control" placeholder="e.g., 1500" /></div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-block" onclick="saveCustomBhata()">Save Allowance</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL C: 4-DIGIT PIN SETUP
+       ======================================================================== -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">4-Digit Security PIN</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Enter 4-Digit PIN (Leave blank to disable)</label>
+        <input type="password" inputmode="numeric" maxlength="4" id="pinSetupInput" class="form-control" placeholder="••••" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="savePinSetup()">Save PIN</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="clearPinSetup()">Disable PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ========================================================================
+       COMPLETE APPLICATION SCRIPT (100% OFFLINE)
+       ======================================================================== -->
+  <script>
+    const STORE_KEY = 'railcalc_claim_pro_v2';
+
+    /* ------------------------------------------------------------------------
+       1. 12-LANGUAGE DICTIONARY (Instant Offline Switching)
+       ------------------------------------------------------------------------ */
+    const I18N = {
+      en: {
+        btn_profile: 'Profile', btn_pin: 'PIN Lock', btn_backup: 'Backup', lbl_month: 'Claim Month:',
+        nav_sci: 'Sci Calc', nav_sal: 'Salary/DA', nav_duty: 'OT/Night/TA', nav_kma: 'Mileage+', nav_tax: 'Tax', nav_print: 'A4 Forms',
+        sci_title: 'Scientific Calculator', sci_hist: 'Calculation History',
+        sal_title: 'Salary, DA, HRA, TA & NPS/UPS', lbl_staff_type: 'Staff Category', lbl_basic: 'Basic Pay (₹)',
+        lbl_da_pct: 'Dearness Allowance (DA %)', lbl_hra_class: 'HRA City Class', lbl_base_ta: 'Base Transport Allowance (₹)',
+        lbl_pension: 'Pension Scheme', kpi_da: 'DA Amount', kpi_hra: 'HRA Amount', kpi_ta: 'Total TA + DA', kpi_gross: 'Gross Salary',
+        sub_ota: 'Overtime (OTA)', sub_nda: 'Night Duty (NDA)', sub_ta: 'Tour TA & Conv.',
+        ota_title: 'Overtime Allowance (HOER Rules)', lbl_date: 'Date', lbl_from: 'Extra Duty From', lbl_to: 'Extra Duty To',
+        lbl_reason: 'Reason / Nature of Duty', btn_add_ota: '+ Add to OT Claim Log',
+        nda_title: 'Night Duty Allowance (22:00 – 06:00)', ta_title: 'Travelling Allowance (Tour TA >8 km)',
+        sub_mile: 'Loco Mileage (KMA)', sub_extra: 'Extra Bhate (+)',
+        kma_title: 'Loco Pilot Mileage (KMA / ALK / BRA)', btn_add_kma: '+ Add to Mileage Log',
+        extra_title: 'Extra Railway Allowances (Bhate)', tax_title: 'Income Tax Estimator (New vs Old Regime)',
+        print_title: 'Official A4 Claim Vouchers (PDF / Print)', ref_title: 'Indian Railways Rules & Formulas Guide',
+        guide_html: `
+          <p><strong>1. Basic &amp; 30% Running Pay Element:</strong> Running staff (Loco Pilots/ALPs/Guards) get 30% of Basic Pay added for DA, HRA, OT, and Leave calculations.</p>
+          <p><strong>2. Dearness Allowance (DA) &amp; HRA:</strong> DA = Basic × DA%. HRA after 50% DA: X Class (30%), Y Class (20%), Z Class (10%). Total TA = Base TA + DA on TA.</p>
+          <p><strong>3. Overtime Allowance (HOER 2005):</strong> Hourly Rate = ⌊(Basic + DA + TA) ÷ 208⌋. Rounding: &lt;15m=0h, 15–44m=0.5h, 45–60m=1h. 1.5× (Non-Statutory) &amp; 2.0× (Statutory above 54h/wk).</p>
+          <p><strong>4. Night Duty Allowance (NDA):</strong> Duty between 22:00 and 06:00 earns 10 min weightage per hour (1/6th hr) × ((Basic + DA) ÷ 200).</p>
+          <p><strong>5. Tour TA (&gt;8 km Rule) &amp; Mileage (KMA):</strong> Absence &lt;6h = 30%, 6–12h = 70%, &gt;12h = 100%. KMA = (Payable KM ÷ 100) × Rate. ALK = 160 km/day. Breach of Rest = 2 hrs OT per short rest hr.</p>
+          <p><strong>6. Income Tax Rules:</strong> Tour TA is 100% tax-free. Running KMA is 70% exempt (up to ₹10,000/month u/s 10(14)). Standard Deduction: ₹75,000 (New) / ₹50,000 (Old).</p>
+        `
+      },
+      hi: {
+        btn_profile: 'प्रोफ़ाइल', btn_pin: 'पिन लॉक', btn_backup: 'बैकअप', lbl_month: 'क्लेम माह:',
+        nav_sci: 'कैलकुलेटर', nav_sal: 'वेतन/DA/HRA', nav_duty: 'OT/नाइट/TA', nav_kma: 'माइलेज/भत्ते', nav_tax: 'इनकम टैक्स', nav_print: 'A4 फॉर्म',
+        sci_title: 'साइंटिफिक कैलकुलेटर', sci_hist: 'गणना इतिहास (History)',
+        sal_title: 'वेतन, महंगाई भत्ता (DA), HRA, TA और NPS/UPS', lbl_staff_type: 'कर्मचारी श्रेणी', lbl_basic: 'मूल वेतन / Basic Pay (₹)',
+        lbl_da_pct: 'महंगाई भत्ता (DA %)', lbl_hra_class: 'HRA शहर श्रेणी', lbl_base_ta: 'परिवहन भत्ता / Base TA (₹)',
+        lbl_pension: 'पेंशन योजना', kpi_da: 'कुल DA', kpi_hra: 'कुल HRA', kpi_ta: 'कुल TA + DA', kpi_gross: 'कुल सकल वेतन',
+        sub_ota: 'ओवरटाइम (OTA)', sub_nda: 'नाइट ड्यूटी (NDA)', sub_ta: 'टूर TA और वाहन',
+        ota_title: 'ओवरटाइम भत्ता (HOER नियम 2005)', lbl_date: 'दिनांक', lbl_from: 'अतिरिक्त ड्यूटी शुरू', lbl_to: 'अतिरिक्त ड्यूटी समाप्त',
+        lbl_reason: 'ओवरटाइम का कारण', btn_add_ota: '+ OT क्लेम सूची में जोड़ें',
+        nda_title: 'रात्रि ड्यूटी भत्ता (रात 22:00 से सुबह 06:00)', ta_title: 'यात्रा भत्ता (मुख्यालय से >8 किमी दूर)',
+        sub_mile: 'लोको माइलेज (KMA)', sub_extra: 'अन्य भत्ते (+)',
+        kma_title: 'लोको पायलट माइलेज (KMA / ALK / BRA)', btn_add_kma: '+ माइलेज सूची में जोड़ें',
+        extra_title: 'अन्य रेलवे भत्ते (Custom +)', tax_title: 'इनकम टैक्स कैलकुलेटर (नया बनाम पुराना रिजीम)',
+        print_title: 'आधिकारिक A4 क्लेम वाउचर (PDF / प्रिंट)', ref_title: 'भारतीय रेल नियम एवं सभी फॉर्मूले',
+        guide_html: `
+          <p><strong>1. मूल वेतन और 30% रनिंग पे एलिमेंट:</strong> लोको पायलट, ALP और ट्रेन मैनेजर के लिए DA, HRA और OT की गणना में मूल वेतन का 30% जोड़ा जाता है।</p>
+          <p><strong>2. DA और HRA:</strong> DA = Basic × DA%। 50% DA के बाद HRA: X श्रेणी शहर (30%), Y श्रेणी (20%), Z श्रेणी (10%)। कुल TA = Base TA + उस पर DA।</p>
+          <p><strong>3. ओवरटाइम भत्ता (OTA - HOER नियम):</strong> प्रति घंटा दर = ⌊(Basic + DA + TA) ÷ 208⌋। समय राउंडिंग: 15 मिनट से कम = 0, 15–44 मिनट = 0.5 घंटा, 45–60 मिनट = 1 घंटा। 1.5× (नॉन-स्टैच्यूटरी) और 2.0× (54 घंटे/सप्ताह से अधिक पर)।</p>
+          <p><strong>4. रात्रि ड्यूटी भत्ता (NDA):</strong> रात 10:00 से सुबह 06:00 तक की ड्यूटी पर प्रति घंटे 10 मिनट का वेटेज (1/6 घंटा) × ((Basic + DA) ÷ 200) मिलता है।</p>
+          <p><strong>5. टूर TA (&gt;8 किमी नियम) और माइलेज (KMA):</strong> 6 घंटे से कम अनुपस्थिति = 30%, 6–12 घंटे = 70%, 12 घंटे से अधिक = 100%। KMA = (कुल किमी ÷ 100) × दर। ALK = 160 किमी/दिन। ब्रीच ऑफ रेस्ट (BRA) = कम रेस्ट के प्रति 1 घंटे पर 2 घंटे का OT।</p>
+          <p><strong>6. इनकम टैक्स नियम:</strong> टूर TA पूरी तरह टैक्स-फ्री है। रनिंग KMA का 70% भाग (अधिकतम ₹10,000/माह तक धारा 10(14) के तहत) कर-मुक्त है। स्टैंडर्ड डिडक्शन: ₹75,000 (नया रिजीम) / ₹50,000 (पुराना रिजीम)।</p>
+        `
+      },
+      hg: {
+        btn_profile: 'Profile', btn_pin: 'PIN Lock', btn_backup: 'Backup', lbl_month: 'Claim Mahina:',
+        nav_sci: 'Sci Calc', nav_sal: 'Salary/DA', nav_duty: 'OT/Night/TA', nav_kma: 'Mileage+', nav_tax: 'Tax', nav_print: 'A4 Forms',
+        sci_title: 'Scientific Calculator', sci_hist: 'Calculation History',
+        sal_title: 'Salary, DA, HRA, TA aur NPS/UPS', lbl_staff_type: 'Staff Category', lbl_basic: 'Basic Pay (₹)',
+        lbl_da_pct: 'DA Percentage (%)', lbl_hra_class: 'HRA City Class', lbl_base_ta: 'Base Transport Allowance (₹)',
+        lbl_pension: 'Pension Scheme', kpi_da: 'DA Amount', kpi_hra: 'HRA Amount', kpi_ta: 'Total TA + DA', kpi_gross: 'Gross Salary',
+        sub_ota: 'Overtime (OTA)', sub_nda: 'Night Duty (NDA)', sub_ta: 'Tour TA & Conv.',
+        ota_title: 'Overtime Allowance (HOER Rules)', lbl_date: 'Date', lbl_from: 'Extra Duty From', lbl_to: 'Extra Duty To',
+        lbl_reason: 'OT ka Reason', btn_add_ota: '+ OT Log me Jodein',
+        nda_title: 'Night Duty Allowance (Raat 22:00 – 06:00)', ta_title: 'Travelling Allowance (HQ se >8 km door)',
+        sub_mile: 'Loco Mileage (KMA)', sub_extra: 'Extra Bhate (+)',
+        kma_title: 'Loco Pilot Mileage (KMA / ALK / BRA)', btn_add_kma: '+ Mileage Log me Jodein',
+        extra_title: 'Extra Railway Bhate (+ Custom)', tax_title: 'Income Tax Estimator (New vs Old Regime)',
+        print_title: 'Official A4 Claim Vouchers (PDF / Print)', ref_title: 'Indian Railways Rules aur Sabhi Formulas',
+        guide_html: `
+          <p><strong>1. Basic aur 30% Running Pay Element:</strong> Loco Pilots, ALPs aur Guards ke liye DA, HRA aur OT calculation me Basic Pay ka 30% joda jata hai.</p>
+          <p><strong>2. DA aur HRA:</strong> DA = Basic × DA%. 50% DA ke baad HRA: X Class (30%), Y Class (20%), Z Class (10%). Total TA = Base TA + DA on TA.</p>
+          <p><strong>3. Overtime Allowance (HOER Rules):</strong> Hourly Rate = ⌊(Basic + DA + TA) ÷ 208⌋. Rounding: &lt;15m=0h, 15–44m=0.5h, 45–60m=1h. 1.5× (Non-Statutory) aur 2.0× (54h/week se zyada par).</p>
+          <p><strong>4. Night Duty Allowance (NDA):</strong> Raat 22:00 se 06:00 ke beech har 1 ghante par 10 min weightage (1/6 hr) × ((Basic + DA) ÷ 200) milta hai.</p>
+          <p><strong>5. Tour TA (&gt;8 km Rule) aur Mileage (KMA):</strong> &lt;6h = 30%, 6–12h = 70%, &gt;12h = 100%. KMA = (Payable KM ÷ 100) × Rate. ALK = 160 km/day. Breach of Rest = har 1 ghante short rest par 2 ghante ka OT.</p>
+          <p><strong>6. Income Tax Rules:</strong> Tour TA 100% tax-free hai. Running KMA ka 70% (max ₹10,000/month u/s 10(14)) tax-free hai. Standard Deduction: ₹75,000 (New) / ₹50,000 (Old).</p>
+        `
+      },
+      mr: {
+        btn_profile: 'प्रोफाइल', btn_pin: 'पिन लॉक', btn_backup: 'बॅकअप', lbl_month: 'क्लेम महिना:',
+        nav_sci: 'कॅल्क्युलेटर', nav_sal: 'पगार/DA', nav_duty: 'OT/नाइट/TA', nav_kma: 'मायलेज+', nav_tax: 'इन्कम टॅक्स', nav_print: 'A4 फॉर्म',
+        sci_title: 'सायंटिफिक कॅल्क्युलेटर', sal_title: 'पगार, DA, HRA, TA आणि NPS/UPS',
+        ota_title: 'ओव्हरटाईम भत्ता (HOER नियम)', nda_title: 'रात्र पाळी भत्ता (22:00 – 06:00)',
+        ta_title: 'प्रवास भत्ता (Tour TA >8 किमी)', kma_title: 'लोको पायलट मायलेज (KMA / ALK / BRA)',
+        extra_title: 'इतर रेल्वे भत्ते (+ Custom)', tax_title: 'इन्कम टॅक्स कॅल्क्युलेटर (New vs Old)',
+        print_title: 'अधिकृत A4 क्लेम व्हाउचर (PDF / प्रिंट)', ref_title: 'भारतीय रेल्वे नियम व सूत्रे'
+      },
+      gu: {
+        btn_profile: 'પ્રોફાઇલ', btn_pin: 'પિન લોક', btn_backup: 'બેકઅપ', lbl_month: 'ક્લેમ મહિનો:',
+        nav_sci: 'કેલ્ક્યુલેટર', nav_sal: 'પગાર/DA', nav_duty: 'OT/નાઇટ/TA', nav_kma: 'માઇલેજ+', nav_tax: 'ઇન્કમ ટેક્સ', nav_print: 'A4 ફોર્મ',
+        sci_title: 'સાયન્ટિફિક કેલ્ક્યુલેટર', sal_title: 'પગાર, DA, HRA, TA અને NPS/UPS',
+        ota_title: 'ઓવરટાઇમ ભથ્થું (HOER નિયમો)', nda_title: 'નાઇટ ડ્યુટી ભથ્થું (22:00 – 06:00)',
+        ta_title: 'પ્રવાસ ભથ્થું (Tour TA >8 કિમી)', kma_title: 'લોકો પાયલટ માઇલેજ (KMA / ALK / BRA)',
+        extra_title: 'અન્ય રેલવે ભથ્થાં (+ Custom)', tax_title: 'ઇન્કમ ટેક્સ કેલ્ક્યુલેટર (New vs Old)',
+        print_title: 'સત્તાવાર A4 ક્લેમ વાઉચર (PDF / પ્રિન્ટ)', ref_title: 'ભારતીય રેલવે નિયમો અને સૂત્રો'
+      },
+      ta: {
+        btn_profile: 'சுயவிவரம்', btn_pin: 'பின் பூட்டு', btn_backup: 'காப்புப்பிரதி', lbl_month: 'மாதம்:',
+        nav_sci: 'கணிப்பான்', nav_sal: 'சம்பளம்/DA', nav_duty: 'OT/இரவு/TA', nav_kma: 'மைலேஜ்+', nav_tax: 'வரி', nav_print: 'A4 படிவம்',
+        sci_title: 'அறிவியல் கணிப்பான்', sal_title: 'சம்பளம், DA, HRA, TA & NPS/UPS',
+        ota_title: 'கூடுதல் நேர படி (OTA - HOER)', nda_title: 'இரவு பணி படி (22:00 – 06:00)',
+        ta_title: 'பயணப் படி (Tour TA >8 கி.மீ)', kma_title: 'லோகோ பைலட் மைலேஜ் (KMA)',
+        extra_title: 'கூடுதல் ரயில்வே படிகள் (+)', tax_title: 'வருமான வரி கணக்கீடு',
+        print_title: 'அதிகாரப்பூர்வ A4 படிவங்கள் (PDF)', ref_title: 'இந்திய ரயில்வே விதிகள் & சூத்திரங்கள்'
+      },
+      te: {
+        btn_profile: 'ప్రొఫైల్', btn_pin: 'పిన్ లాక్', btn_backup: 'బ్యాకప్', lbl_month: 'నెల:',
+        nav_sci: 'కాలిక్యులేటర్', nav_sal: 'జీతం/DA', nav_duty: 'OT/నైట్/TA', nav_kma: 'మైలేజ్+', nav_tax: 'టాక్స్', nav_print: 'A4 ఫారమ్',
+        sci_title: 'సైంటిఫిక్ కాలిక్యులేటర్', sal_title: 'జీతం, DA, HRA, TA & NPS/UPS',
+        ota_title: 'ఓవర్ టైమ్ అలవెన్స్ (OTA)', nda_title: 'నైట్ డ్యూటీ అలవెన్స్ (22:00 – 06:00)',
+        ta_title: 'టూర్ TA (>8 కి.మీ నియమం)', kma_title: 'లోకో పైలట్ మైలేజ్ (KMA)',
+        extra_title: 'అదనపు రైల్వే భత్యాలు (+)', tax_title: 'ఆదాయపు పన్ను అంచనా',
+        print_title: 'అధికారిక A4 క్లెయిమ్ ఫారమ్‌లు (PDF)', ref_title: 'భారతీయ రైల్వే నియమాలు & సూత్రాలు'
+      },
+      bn: {
+        btn_profile: 'প্রোফাইল', btn_pin: 'পিন লক', btn_backup: 'ব্যাকআপ', lbl_month: 'মাস:',
+        nav_sci: 'ক্যালকুলেটর', nav_sal: 'বেতন/DA', nav_duty: 'OT/নাইট/TA', nav_kma: 'মাইলেজ+', nav_tax: 'ট্যাক্স', nav_print: 'A4 ফর্ম',
+        sci_title: 'সায়েন্টিফিক ক্যালকুলেটর', sal_title: 'বেতন, DA, HRA, TA ও NPS/UPS',
+        ota_title: 'ওভারটাইম ভাতা (HOER নিয়ম)', nda_title: 'নাইট ডিউটি ভাতা (22:00 – 06:00)',
+        ta_title: 'ভ্রমণ ভাতা (Tour TA >8 কিমি)', kma_title: 'লোকো পাইলট মাইলেজ (KMA)',
+        extra_title: 'অতিরিক্ত রেলওয়ে ভাতা (+)', tax_title: 'আয়কর ক্যালকুলেটর',
+        print_title: 'অফিসিয়াল A4 ক্লেইম ভাউচার (PDF)', ref_title: 'ভারতীয় রেলের নিয়ম ও সূত্রাবলী'
+      },
+      pa: {
+        btn_profile: 'ਪ੍ਰੋਫਾਈਲ', btn_pin: 'ਪਿੰਨ ਲੌਕ', btn_backup: 'ਬੈਕਅੱਪ', lbl_month: 'ਮਹੀਨਾ:',
+        nav_sci: 'ਕੈਲਕੂਲੇਟਰ', nav_sal: 'ਤਨਖਾਹ/DA', nav_duty: 'OT/ਨਾਈਟ/TA', nav_kma: 'ਮਾਈਲੇਜ+', nav_tax: 'ਟੈਕਸ', nav_print: 'A4 ਫਾਰਮ',
+        sci_title: 'ਸਾਇੰਟਿਫਿਕ ਕੈਲਕੂਲੇਟਰ', sal_title: 'ਤਨਖਾਹ, DA, HRA, TA ਅਤੇ NPS/UPS',
+        ota_title: 'ਓਵਰਟਾਈਮ ਭੱਤਾ (HOER ਨਿਯਮ)', nda_title: 'ਨਾਈਟ ਡਿਊਟੀ ਭੱਤਾ (22:00 – 06:00)',
+        ta_title: 'ਯਾਤਰਾ ਭੱਤਾ (Tour TA >8 ਕਿਮੀ)', kma_title: 'ਲੋਕੋ ਪਾਇਲਟ ਮਾਈਲੇਜ (KMA)',
+        extra_title: 'ਹੋਰ ਰੇਲਵੇ ਭੱਤੇ (+)', tax_title: 'ਇਨਕਮ ਟੈਕਸ ਕੈਲਕੂਲੇਟਰ',
+        print_title: 'ਅਧਿਕਾਰਤ A4 ਕਲੇਮ ਵਾਊਚਰ (PDF)', ref_title: 'ਭਾਰਤੀ ਰੇਲਵੇ ਨਿਯਮ ਅਤੇ ਫਾਰਮੂਲੇ'
+      },
+      kn: {
+        btn_profile: 'ಪ್ರೊಫೈಲ್', btn_pin: 'ಪಿನ್ ಲಾಕ್', btn_backup: 'ಬ್ಯಾಕಪ್', lbl_month: 'ತಿಂಗಳು:',
+        nav_sci: 'ಕ್ಯಾಲ್ಕುಲೇಟರ್', nav_sal: 'ವೇತನ/DA', nav_duty: 'OT/ನೈಟ್/TA', nav_kma: 'ಮೈಲೇಜ್+', nav_tax: 'ತೆರಿಗೆ', nav_print: 'A4 ಫಾರ್ಮ್',
+        sci_title: 'ವೈಜ್ಞಾನಿಕ ಕ್ಯಾಲ್ಕುಲೇಟರ್', sal_title: 'ವೇತನ, DA, HRA, TA ಮತ್ತು NPS/UPS',
+        ota_title: 'ಓವರ್‌ಟೈಮ್ ಭತ್ಯೆ (HOER)', nda_title: 'ರಾತ್ರಿ ಪಾಳಿ ಭತ್ಯೆ (22:00 – 06:00)',
+        ta_title: 'ಪ್ರವಾಸ ಭತ್ಯೆ (Tour TA >8 ಕಿ.ಮೀ)', kma_title: 'ಲೋಕೋ ಪೈಲಟ್ ಮೈಲೇಜ್ (KMA)',
+        extra_title: 'ಹೆಚ್ಚುವರಿ ರೈಲ್ವೆ ಭತ್ಯೆಗಳು (+)', tax_title: 'ಆದಾಯ ತೆರಿಗೆ ಅಂದಾಜು',
+        print_title: 'ಅಧಿಕೃತ A4 ಕ್ಲೈಮ್ ಫಾರ್ಮ್ (PDF)', ref_title: 'ಭಾರತೀಯ ರೈಲ್ವೆ ನಿಯಮಗಳು ಮತ್ತು ಸೂತ್ರಗಳು'
+      },
+      ml: {
+        btn_profile: 'പ്രൊഫൈൽ', btn_pin: 'പിൻ ലോക്ക്', btn_backup: 'ബാക്കപ്പ്', lbl_month: 'മാസം:',
+        nav_sci: 'കാൽക്കുലേറ്റർ', nav_sal: 'ശമ്പളം/DA', nav_duty: 'OT/നൈറ്റ്/TA', nav_kma: 'മൈലേജ്+', nav_tax: 'ടാക്സ്', nav_print: 'A4 ഫോം',
+        sci_title: 'സയന്റിഫിക് കാൽക്കുലേറ്റർ', sal_title: 'ശമ്പളം, DA, HRA, TA & NPS/UPS',
+        ota_title: 'ഓവർടൈം അലവൻസ് (HOER)', nda_title: 'നൈറ്റ് ഡ്യൂട്ടി അലവൻസ് (22:00 – 06:00)',
+        ta_title: 'യാത്രാ ബത്ത (Tour TA >8 കി.മീ)', kma_title: 'ലോക്കോ പൈലറ്റ് മൈലേജ് (KMA)',
+        extra_title: 'മറ്റ് റെയിൽവേ അലവൻസുകൾ (+)', tax_title: 'ആദായനികുതി കാൽക്കുലേറ്റർ',
+        print_title: 'ഔദ്യോഗിക A4 ക്ലെയിം വൗച്ചർ (PDF)', ref_title: 'ഇന്ത്യൻ റെയിൽവേ നിയമങ്ങളും സൂത്രവാക്യങ്ങളും'
+      },
+      or: {
+        btn_profile: 'ପ୍ରୋଫାଇଲ୍', btn_pin: 'ପିନ୍ ଲକ୍', btn_backup: 'ବ୍ୟାକଅପ୍', lbl_month: 'ମାସ:',
+        nav_sci: 'କ୍ୟାଲକୁଲେଟର', nav_sal: 'ଦରମା/DA', nav_duty: 'OT/ନାଇଟ୍/TA', nav_kma: 'ମାଇଲେଜ୍+', nav_tax: 'ଟ୍ୟାକ୍ସ', nav_print: 'A4 ଫର୍ମ',
+        sci_title: 'ସାଇଣ୍ଟିଫିକ୍ କ୍ୟାଲକୁଲେଟର', sal_title: 'ଦରମା, DA, HRA, TA ଏବଂ NPS/UPS',
+        ota_title: 'ଓଭରଟାଇମ୍ ଭତ୍ତା (HOER)', nda_title: 'ନାଇଟ୍ ଡ୍ୟୁଟି ଭତ୍ତା (22:00 – 06:00)',
+        ta_title: 'ଯାତ୍ରା ଭତ୍ତା (Tour TA >8 କି.ମି)', kma_title: 'ଲୋକୋ ପାଇଲଟ୍ ମାଇଲେଜ୍ (KMA)',
+        extra_title: 'ଅତିରିକ୍ତ ରେଳବାଇ ଭତ୍ତା (+)', tax_title: 'ଆୟକର ହିସାବ',
+        print_title: 'ଅଫିସିଆଲ୍ A4 କ୍ଲେମ୍ ଭାଉଚର୍ (PDF)', ref_title: 'ଭାରତୀୟ ରେଳବାଇ ନିୟମ ଓ ସୂତ୍ର'
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. DEFAULT STATE & STORAGE
+       ------------------------------------------------------------------------ */
+    const DEFAULT_STATE = {
+      lang: 'en',
+      theme: 'light',
+      pin: '',
+      profile: {
+        name: '', desig: '', zone: '', depot: '', empId: '', level: '',
+        basic: '', da: '53', ta: '1800', kma: '530', tourTa: '625', hoer: '208'
+      },
+      reasons: [
+        'OHE / TRD Breakdown Restoration',
+        'Emergency Traffic / Power Block',
+        'Shift Relief Shortage',
+        'Signal / Gear Failure Rectification'
+      ],
+      routes: [
+        { id: 'r1', from: 'BPL', to: 'ET', km: 92 },
+        { id: 'r2', from: 'BPL', to: 'BINA', km: 139 }
+      ],
+      extraBhate: [
+        { id: 'b1', name: 'National Holiday Allowance (NHA)', rate: 600, qty: 0 },
+        { id: 'b2', name: 'Children Education Allowance (CEA/mo)', rate: 2812.5, qty: 0 },
+        { id: 'b3', name: 'Annual Dress Allowance', rate: 6250, qty: 0 },
+        { id: 'b4', name: 'Breakdown Allowance (Monthly)', rate: 1000, qty: 0 },
+        { id: 'b5', name: 'Risk & Hardship Allowance (R&HA)', rate: 2700, qty: 0 }
+      ],
+      otaLogs: [],
+      taLogs: [],
+      kmaLogs: [],
+      sciHistory: []
+    };
+
+    let state = loadState();
+    let currentVoucherType = 'ota';
+    let pinBuffer = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const p = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...p,
+          profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const ymd = `${ym}-${String(now.getDate()).padStart(2, '0')}`;
+      document.getElementById('claimMonth').value = ym;
+      document.getElementById('otaDate').value = ymd;
+      document.getElementById('taDate').value = ymd;
+      document.getElementById('kmaDate').value = ymd;
+
+      applyTheme();
+      setLanguage(state.lang || 'en', true);
+      syncProfileToUI();
+      renderReasons();
+      renderRoutes();
+      renderExtraBhate();
+      renderSciHistory();
+      recalcAll();
+      renderA4Voucher('ota');
+
+      if (state.pin && state.pin.length === 4) {
+        lockScreen();
+      }
+    });
+
+    /* ------------------------------------------------------------------------
+       3. LANGUAGE SWITCHING ENGINE
+       ------------------------------------------------------------------------ */
+    function setLanguage(lang, skipSave) {
+      if (!I18N[lang]) lang = 'en';
+      state.lang = lang;
+      if (!skipSave) saveState();
+
+      document.querySelectorAll('.lang-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      document.getElementById('moreLangSelect').value = lang;
+
+      const dict = I18N[lang];
+      const fallback = I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        el.textContent = dict[key] || fallback[key] || el.textContent;
+      });
+
+      document.getElementById('formulaGuideContent').innerHTML = dict.guide_html || fallback.guide_html;
+    }
+
+    /* ------------------------------------------------------------------------
+       4. THEME, PIN LOCK & MODALS
+       ------------------------------------------------------------------------ */
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      toast(state.theme === 'dark' ? 'Dark Mode On' : 'Light Mode On');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function lockScreen() {
+      if (!state.pin || state.pin.length !== 4) return;
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinOverlay').classList.add('active');
+    }
+
+    function pinDigit(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === state.pin) {
+          document.getElementById('pinOverlay').classList.remove('active');
+          pinBuffer = '';
+        } else {
+          document.getElementById('pinMsg').textContent = 'Wrong PIN! Try again';
+          setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 300);
+        }
+      }
+    }
+    function pinBack() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function pinClear() { pinBuffer = ''; updatePinDots(); }
+    function updatePinDots() {
+      document.querySelectorAll('#pinDots .pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < pinBuffer.length));
+    }
+
+    function openPinModal() {
+      document.getElementById('pinSetupInput').value = state.pin || '';
+      openModal('pinModal');
+    }
+
+    function savePinSetup() {
+      const val = document.getElementById('pinSetupInput').value.trim();
+      if (!/^\d{4}$/.test(val)) return toast('Enter a valid 4-digit PIN');
+      state.pin = val;
+      saveState();
+      document.getElementById('lockBtn').style.display = 'inline-flex';
+      closeModal('pinModal');
+      toast('4-Digit PIN Enabled');
+    }
+
+    function clearPinSetup() {
+      state.pin = '';
+      saveState();
+      document.getElementById('lockBtn').style.display = 'none';
+      closeModal('pinModal');
+      toast('PIN Lock Disabled');
+    }
+
+    /* ------------------------------------------------------------------------
+       5. PROFILE MANAGEMENT
+       ------------------------------------------------------------------------ */
+    function openProfileModal() {
+      const p = state.profile;
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pDesig').value = p.desig || '';
+      document.getElementById('pZone').value = p.zone || '';
+      document.getElementById('pDepot').value = p.depot || '';
+      document.getElementById('pId').value = p.empId || '';
+      document.getElementById('pLevel').value = p.level || '';
+      document.getElementById('pBasic').value = p.basic || '';
+      document.getElementById('pDa').value = p.da || '53';
+      document.getElementById('pTa').value = p.ta || '1800';
+      document.getElementById('pKma').value = p.kma || '530';
+      document.getElementById('pTourTa').value = p.tourTa || '625';
+      document.getElementById('pHoer').value = p.hoer || '208';
+      openModal('profileModal');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.profile = {
+        name: document.getElementById('pName').value.trim(),
+        desig: document.getElementById('pDesig').value.trim(),
+        zone: document.getElementById('pZone').value.trim(),
+        depot: document.getElementById('pDepot').value.trim(),
+        empId: document.getElementById('pId').value.trim(),
+        level: document.getElementById('pLevel').value,
+        basic: document.getElementById('pBasic').value,
+        da: document.getElementById('pDa').value || '53',
+        ta: document.getElementById('pTa').value || '1800',
+        kma: document.getElementById('pKma').value || '530',
+        tourTa: document.getElementById('pTourTa').value || '625',
+        hoer: document.getElementById('pHoer').value || '208'
+      };
+      saveState();
+      syncProfileToUI();
+      recalcAll();
+      closeModal('profileModal');
+      toast('Profile Saved!');
+    }
+
+    function syncProfileToUI() {
+      const p = state.profile;
+      if (p.name) {
+        document.getElementById('hdrTitle').textContent = p.name;
+        document.getElementById('hdrSub').textContent = [p.desig, p.depot].filter(Boolean).join(' • ') || 'Indian Railways';
+      }
+      if (p.basic) document.getElementById('salBasic').value = p.basic;
+      if (p.da) document.getElementById('salDaPct').value = p.da;
+      if (p.tourTa) document.getElementById('taDailyRate').value = p.tourTa;
+      if (state.pin && state.pin.length === 4) {
+        document.getElementById('lockBtn').style.display = 'inline-flex';
+      }
+    }
+
+    function getRates() {
+      const p = state.profile;
+      const basic = parseFloat(p.basic) || parseFloat(document.getElementById('salBasic').value) || 0;
+      const daPct = parseFloat(p.da) || parseFloat(document.getElementById('salDaPct').value) || 0;
+      const baseTa = parseFloat(p.ta) || parseFloat(document.getElementById('salBaseTa').value) || 0;
+      const hoerHrs = parseFloat(p.hoer) || 208;
+      const kmaRate = parseFloat(p.kma) || 530;
+
+      const daAmt = Math.round(basic * (daPct / 100));
+      const totalTa = Math.round(baseTa + baseTa * (daPct / 100));
+      const hourlyOta = hoerHrs > 0 ? Math.floor((basic + daAmt + totalTa) / hoerHrs) : 0;
+
+      const runPayElem = Math.round(basic * 0.30);
+      const runBasic = basic + runPayElem;
+      const runDa = Math.round(runBasic * (daPct / 100));
+      const runHourlyOta = hoerHrs > 0 ? Math.floor((runBasic + runDa + totalTa) / hoerHrs) : 0;
+
+      return { basic, daPct, daAmt, baseTa, totalTa, hoerHrs, hourlyOta, kmaRate, runPayElem, runHourlyOta };
+    }
+
+    /* ------------------------------------------------------------------------
+       6. NAVIGATION & SUB-TABS
+       ------------------------------------------------------------------------ */
+    function switchMainTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`panel-${tab}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      if (tab === 'print') renderA4Voucher(currentVoucherType);
+    }
+
+    function switchDutySub(sub) {
+      ['ota', 'nda', 'ta'].forEach(s => {
+        document.getElementById(`duty-${s}`).style.display = s === sub ? 'block' : 'none';
+      });
+      document.getElementById('subBtnOta').classList.toggle('active', sub === 'ota');
+      document.getElementById('subBtnNda').classList.toggle('active', sub === 'nda');
+      document.getElementById('subBtnTa').classList.toggle('active', sub === 'ta');
+    }
+
+    function switchKmaSub(sub) {
+      document.getElementById('kma-mileage').style.display = sub === 'mileage' ? 'block' : 'none';
+      document.getElementById('kma-extra').style.display = sub === 'extra' ? 'block' : 'none';
+      document.getElementById('subBtnMile').classList.toggle('active', sub === 'mileage');
+      document.getElementById('subBtnExtra').classList.toggle('active', sub === 'extra');
+    }
+
+    /* ------------------------------------------------------------------------
+       7. SCIENTIFIC CALCULATOR ENGINE
+       ------------------------------------------------------------------------ */
+    let sciExprStr = '';
+    let sciIsDeg = true;
+    let sciMemory = 0;
+
+    function updateSciDisplay(resText) {
+      document.getElementById('sciExpr').textContent = sciExprStr || '0';
+      if (resText !== undefined) document.getElementById('sciResult').textContent = resText;
+    }
+
+    function toggleDegRad() {
+      sciIsDeg = !sciIsDeg;
+      document.getElementById('sciModeBadge').textContent = sciIsDeg ? 'DEG' : 'RAD';
+    }
+
+    function sciAppend(ch) {
+      sciExprStr += ch;
+      updateSciDisplay();
+    }
+
+    function sciConst(c) {
+      sciExprStr += c === 'PI' ? 'Math.PI' : 'Math.E';
+      updateSciDisplay();
+    }
+
+    function sciClear() {
+      sciExprStr = '';
+      updateSciDisplay('0');
+    }
+
+    function sciBack() {
+      sciExprStr = sciExprStr.slice(0, -1);
+      updateSciDisplay();
+    }
+
+    function sciFn(fn) {
+      const val = parseFloat(document.getElementById('sciResult').textContent) || 0;
+      const toRad = x => (sciIsDeg ? (x * Math.PI) / 180 : x);
+      const fromRad = x => (sciIsDeg ? (x * 180) / Math.PI : x);
+      let out = 0;
+      if (fn === 'sin') out = Math.sin(toRad(val));
+      else if (fn === 'cos') out = Math.cos(toRad(val));
+      else if (fn === 'tan') out = Math.tan(toRad(val));
+      else if (fn === 'asin') out = fromRad(Math.asin(val));
+      else if (fn === 'acos') out = fromRad(Math.acos(val));
+      else if (fn === 'atan') out = fromRad(Math.atan(val));
+      else if (fn === 'log') out = Math.log10(val);
+      else if (fn === 'ln') out = Math.log(val);
+      else if (fn === 'sqrt') out = Math.sqrt(val);
+      else if (fn === 'sq') out = val * val;
+      else if (fn === 'inv') out = val !== 0 ? 1 / val : 0;
+
+      const clean = Number.isFinite(out) ? Number(out.toPrecision(10)) : 'Error';
+      sciExprStr = String(clean);
+      updateSciDisplay(clean);
+      addSciHistory(`${fn}(${val})`, clean);
+    }
+
+    function sciEval() {
+      if (!sciExprStr) return;
+      try {
+        const sanitized = sciExprStr
+          .replace(/\^/g, '**')
+          .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+        if (!/^[0-9+\-*/().%\s*MathPIE]+$/.test(sanitized)) throw new Error('Invalid');
+        const ans = Function('"use strict";return (' + sanitized + ')')();
+        const clean = Number.isFinite(ans) ? Number(ans.toPrecision(10)) : 'Error';
+        addSciHistory(sciExprStr, clean);
+        sciExprStr = String(clean);
+        updateSciDisplay(clean);
+      } catch (e) {
+        updateSciDisplay('Error');
+      }
+    }
+
+    function memAction(op) {
+      const cur = parseFloat(document.getElementById('sciResult').textContent) || 0;
+      if (op === 'MC') sciMemory = 0;
+      else if (op === 'MR') { sciExprStr += String(sciMemory); updateSciDisplay(); }
+      else if (op === 'M+') sciMemory += cur;
+      else if (op === 'M-') sciMemory -= cur;
+      document.getElementById('memIndicator').textContent = `M: ${Number(sciMemory.toPrecision(8))}`;
+    }
+
+    function addSciHistory(expr, res) {
+      state.sciHistory.unshift({ expr, res });
+      if (state.sciHistory.length > 15) state.sciHistory.pop();
+      saveState();
+      renderSciHistory();
+    }
+
+    function renderSciHistory() {
+      const el = document.getElementById('sciHistoryList');
+      if (!state.sciHistory.length) {
+        el.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px;">No calculations yet</div>';
+        return;
+      }
+      el.innerHTML = state.sciHistory.map(h => `
+        <div class="history-row" onclick="sciExprStr='${h.res}';updateSciDisplay('${h.res}')">
+          <span>${h.expr}</span><strong>= ${h.res}</strong>
+        </div>
+      `).join('');
+    }
+
+    function clearSciHistory() {
+      state.sciHistory = [];
+      saveState();
+      renderSciHistory();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. SALARY, DA, HRA, TA & NPS/UPS CALCULATOR
+       ------------------------------------------------------------------------ */
+    function calcSalaryTab() {
+      const type = document.getElementById('salStaffType').value;
+      const basic = parseFloat(document.getElementById('salBasic').value) || 0;
+      const daPct = parseFloat(document.getElementById('salDaPct').value) || 0;
+      const hraPct = parseFloat(document.getElementById('salHraClass').value) || 0;
+      const baseTa = parseFloat(document.getElementById('salBaseTa').value) || 0;
+      const pension = document.getElementById('salPension').value;
+
+      const payElem30 = type === 'running' ? Math.round(basic * 0.30) : 0;
+      const effectiveBasic = basic + payElem30;
+      const daAmt = Math.round(effectiveBasic * (daPct / 100));
+      const hraAmt = Math.round(effectiveBasic * (hraPct / 100));
+      const taDaAmt = Math.round(baseTa * (daPct / 100));
+      const totalTa = baseTa + taDaAmt;
+      const gross = basic + daAmt + hraAmt + totalTa;
+
+      const empPension = Math.round((effectiveBasic + daAmt) * 0.10);
+      const govtPension = Math.round((effectiveBasic + daAmt) * (pension === 'ups' ? 0.185 : 0.14));
+      const netEst = gross - empPension;
+
+      document.getElementById('resSalDa').textContent = `₹${daAmt.toLocaleString('en-IN')}`;
+      document.getElementById('resSalHra').textContent = `₹${hraAmt.toLocaleString('en-IN')}`;
+      document.getElementById('resSalTa').textContent = `₹${totalTa.toLocaleString('en-IN')}`;
+      document.getElementById('resSalGross').textContent = `₹${gross.toLocaleString('en-IN')}`;
+
+      document.getElementById('salBreakdownBody').innerHTML = `
+        <tr><td>Basic Pay</td><td>7th CPC Pay Matrix</td><td class="num">₹${basic}</td></tr>
+        ${payElem30 > 0 ? `<tr><td>Running 30% Pay Element</td><td>30% of Basic (for DA/HRA/OT)</td><td class="num">₹${payElem30}</td></tr>` : ''}
+        <tr><td>Dearness Allowance (DA)</td><td>${daPct}% of ₹${effectiveBasic}</td><td class="num">₹${daAmt}</td></tr>
+        <tr><td>House Rent Allowance (HRA)</td><td>${hraPct}% of ₹${effectiveBasic}</td><td class="num">₹${hraAmt}</td></tr>
+        <tr><td>Transport Allowance (TA + DA)</td><td>₹${baseTa} + ${daPct}% DA (₹${taDaAmt})</td><td class="num">₹${totalTa}</td></tr>
+        <tr><td><strong>Gross Monthly Salary</strong></td><td>Basic + DA + HRA + Total TA</td><td class="num"><strong>₹${gross}</strong></td></tr>
+        <tr><td>Employee ${pension.toUpperCase()} Deduction</td><td>10% of (Basic + DA)</td><td class="num" style="color:var(--danger);">-₹${empPension}</td></tr>
+        <tr><td>Govt ${pension.toUpperCase()} Contribution</td><td>${pension === 'ups' ? '18.5%' : '14%'} of (Basic + DA)</td><td class="num" style="color:var(--success);">+₹${govtPension}</td></tr>
+        <tr><td><strong>Estimated Net Take-Home</strong></td><td>Before Income Tax / CGHS / CGEGIS</td><td class="num"><strong>₹${netEst}</strong></td></tr>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       9. OTA, NDA, TOUR TA & MILEAGE CALCULATORS + LOGS
+       ------------------------------------------------------------------------ */
+    function parseMins(t) {
+      if (!t) return null;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function roundHoerMins(mins) {
+      const h = Math.floor(mins / 60);
+      const r = mins % 60;
+      if (r < 15) return h;
+      if (r <= 44) return h + 0.5;
+      return h + 1.0;
+    }
+
+    function calcOtaPreview() {
+      const s = parseMins(document.getElementById('otaFrom').value);
+      const e = parseMins(document.getElementById('otaTo').value);
+      if (s === null || e === null) return;
+      let diff = e - s;
+      if (diff < 0) diff += 1440;
+      const hrs = roundHoerMins(diff);
+      document.getElementById('ota15').value = 0;
+      document.getElementById('ota20').value = hrs;
+    }
+
+    function addOtaEntry() {
+      const date = document.getElementById('otaDate').value;
+      const from = document.getElementById('otaFrom').value;
+      const to = document.getElementById('otaTo').value;
+      const shift = document.getElementById('otaShift').value.trim();
+      const h15 = parseFloat(document.getElementById('ota15').value) || 0;
+      const h20 = parseFloat(document.getElementById('ota20').value) || 0;
+      const reason = document.getElementById('otaReasonSel').value;
+      if (!date || h15 + h20 <= 0) return toast('Enter date and valid OT hours');
+
+      state.otaLogs.push({ id: 'o_' + Date.now(), date, from, to, shift, h15, h20, reason });
+      saveState();
+      recalcAll();
+      toast('OT Entry Added');
+    }
+
+    function delOta(id) {
+      state.otaLogs = state.otaLogs.filter(x => x.id !== id);
+      saveState();
+      recalcAll();
+    }
+
+    function calcNda() {
+      const s = parseMins(document.getElementById('ndaStart').value);
+      const e = parseMins(document.getElementById('ndaEnd').value);
+      const days = parseFloat(document.getElementById('ndaDays').value) || 0;
+      if (s === null || e === null) return;
+
+      // Calculate overlap with 22:00 (1320) to 06:00 (360 / 1800)
+      let start = s;
+      let end = e < s ? e + 1440 : e;
+      let nightMins = 0;
+      for (let m = start; m < end; m++) {
+        const mod = m % 1440;
+        if (mod >= 1320 || mod < 360) nightMins++;
+      }
+
+      const nightHrs = nightMins / 60;
+      const weightedHrsPerDuty = nightHrs * (10 / 60);
+      const r = getRates();
+      const ndaHourly = Math.round((r.basic + r.daAmt) / 200);
+      const totalNda = Math.round(weightedHrsPerDuty * days * ndaHourly);
+
+      document.getElementById('resNdaHrs').textContent = `${nightHrs.toFixed(2)} h`;
+      document.getElementById('resNdaWeight').textContent = `${(weightedHrsPerDuty * days).toFixed(2)} h`;
+      document.getElementById('resNdaRate').textContent = `₹${ndaHourly}/hr`;
+      document.getElementById('resNdaTotal').textContent = `₹${totalNda}`;
+      return totalNda;
+    }
+
+    function addTaEntry() {
+      const date = document.getElementById('taDate').value;
+      const place = document.getElementById('taPlace').value.trim();
+      const rate = parseFloat(document.getElementById('taDailyRate').value) || 0;
+      const hrs = parseFloat(document.getElementById('taAbsHrs').value) || 0;
+      const convKm = parseFloat(document.getElementById('taConvKm').value) || 0;
+      const convRate = parseFloat(document.getElementById('taConvRate').value) || 0;
+      if (!date || (!place && convKm <= 0)) return toast('Enter station/place or conveyance km');
+
+      let slab = 0;
+      if (hrs > 0 && hrs < 6) slab = 0.30;
+      else if (hrs >= 6 && hrs <= 12) slab = 0.70;
+      else if (hrs > 12) slab = 1.00;
+
+      const taAmt = Math.round(rate * slab);
+      const convAmt = Math.round(convKm * convRate);
+      state.taLogs.push({ id: 't_' + Date.now(), date, place: place || 'Local HQ', hrs, slabPct: Math.round(slab * 100), taAmt, convKm, convAmt, total: taAmt + convAmt });
+      saveState();
+      recalcAll();
+      toast('Tour TA / Conveyance Added');
+    }
+
+    function delTa(id) {
+      state.taLogs = state.taLogs.filter(x => x.id !== id);
+      saveState();
+      recalcAll();
+    }
+
+    function addKmaEntry() {
+      const date = document.getElementById('kmaDate').value;
+      const train = document.getElementById('kmaTrain').value.trim();
+      const loco = document.getElementById('kmaLoco').value.trim();
+      const from = document.getElementById('kmaFrom').value.trim().toUpperCase();
+      const to = document.getElementById('kmaTo').value.trim().toUpperCase();
+      const on = document.getElementById('kmaOn').value;
+      const off = document.getElementById('kmaOff').value;
+      const actKm = parseFloat(document.getElementById('kmaActKm').value) || 0;
+      const shuntKm = parseFloat(document.getElementById('kmaShuntKm').value) || 0;
+      const alk = parseFloat(document.getElementById('kmaAlk').value) || 0;
+      const bra = parseFloat(document.getElementById('kmaBra').value) || 0;
+      if (!date || !train) return toast('Enter trip date and Train No.');
+
+      const payableKm = actKm + shuntKm;
+      state.kmaLogs.push({ id: 'k_' + Date.now(), date, train, loco, from, to, on, off, actKm, shuntKm, payableKm, alk, bra });
+      saveState();
+      recalcAll();
+      toast('Mileage Trip Added');
+    }
+
+    function delKma(id) {
+      state.kmaLogs = state.kmaLogs.filter(x => x.id !== id);
+      saveState();
+      recalcAll();
+    }
+
+    /* ------------------------------------------------------------------------
+       10. CUSTOM REASONS, ROUTES & EXTRA BHATE (+)
+       ------------------------------------------------------------------------ */
+    function renderReasons() {
+      document.getElementById('otaReasonSel').innerHTML = state.reasons.map(r => `<option value="${r}">${r}</option>`).join('');
+    }
+
+    function renderRoutes() {
+      document.getElementById('routePresetSel').innerHTML = '<option value="">-- Select Saved Route --</option>' +
+        state.routes.map(r => `<option value="${r.id}">${r.from} → ${r.to} (${r.km} km)</option>`).join('');
+    }
+
+    function applyRoutePreset() {
+      const id = document.getElementById('routePresetSel').value;
+      const r = state.routes.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('kmaFrom').value = r.from;
+      document.getElementById('kmaTo').value = r.to;
+      document.getElementById('kmaActKm').value = r.km;
+    }
+
+    function renderExtraBhate() {
+      const wrap = document.getElementById('extraAllowancesList');
+      wrap.innerHTML = state.extraBhate.map((b, i) => `
+        <div class="kpi-box" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;">${b.name}</strong>
+            <span class="badge">₹${b.rate}</span>
+          </div>
+          <div class="row-2">
+            <input type="number" step="0.5" min="0" class="form-control" style="padding:5px 8px;" value="${b.qty}" placeholder="Qty/Days" oninput="updateBhataQty(${i}, this.value)" />
+            <div style="text-align:right;font-weight:800;padding-top:6px;">₹${Math.round(b.rate * b.qty)}</div>
+          </div>
+        </div>
+      `).join('');
+      calcExtraTotal();
+    }
+
+    function updateBhataQty(idx, val) {
+      state.extraBhate[idx].qty = parseFloat(val) || 0;
+      saveState();
+      renderExtraBhate();
+    }
+
+    function calcExtraTotal() {
+      const sum = state.extraBhate.reduce((acc, b) => acc + Math.round(b.rate * b.qty), 0);
+      document.getElementById('resExtraTotal').textContent = `₹${sum.toLocaleString('en-IN')}`;
+      return sum;
+    }
+
+    function openAddItemModal(type) {
+      document.getElementById('addReasonFields').style.display = type === 'reason' ? 'block' : 'none';
+      document.getElementById('addRouteFields').style.display = type === 'route' ? 'block' : 'none';
+      document.getElementById('addBhataFields').style.display = type === 'bhata' ? 'block' : 'none';
+      document.getElementById('addItemTitle').textContent =
+        type === 'reason' ? 'Add Custom OT Reason' : type === 'route' ? 'Add Station Route' : 'Add Custom Allowance (Bhata)';
+      openModal('addItemModal');
+    }
+
+    function saveCustomReason() {
+      const val = document.getElementById('newReasonTxt').value.trim();
+      if (!val) return;
+      state.reasons.push(val);
+      saveState();
+      renderReasons();
+      document.getElementById('otaReasonSel').value = val;
+      closeModal('addItemModal');
+      toast('Reason Saved');
+    }
+
+    function saveCustomRoute() {
+      const from = document.getElementById('newRtFrom').value.trim().toUpperCase();
+      const to = document.getElementById('newRtTo').value.trim().toUpperCase();
+      const km = parseFloat(document.getElementById('newRtKm').value) || 0;
+      if (!from || !to || km <= 0) return;
+      const id = 'rt_' + Date.now();
+      state.routes.push({ id, from, to, km });
+      saveState();
+      renderRoutes();
+      document.getElementById('routePresetSel').value = id;
+      applyRoutePreset();
+      closeModal('addItemModal');
+      toast('Route Saved');
+    }
+
+    function saveCustomBhata() {
+      const name = document.getElementById('newBhataName').value.trim();
+      const rate = parseFloat(document.getElementById('newBhataRate').value) || 0;
+      if (!name || rate <= 0) return;
+      state.extraBhate.push({ id: 'b_' + Date.now(), name, rate, qty: 1 });
+      saveState();
+      renderExtraBhate();
+      closeModal('addItemModal');
+      toast('Custom Bhata Added');
+    }
+
+    /* ------------------------------------------------------------------------
+       11. MASTER RECALCULATION & INCOME TAX ESTIMATOR
+       ------------------------------------------------------------------------ */
+    function recalcAll() {
+      const m = document.getElementById('claimMonth').value;
+      const r = getRates();
+      calcSalaryTab();
+      calcNda();
+
+      document.getElementById('otaRateTag').textContent = `Rate: ₹${r.hourlyOta}/hr`;
+      document.getElementById('kmaRateTag').textContent = `₹${r.kmaRate} / 100km`;
+
+      // OTA Logs
+      const mOta = state.otaLogs.filter(x => x.date && x.date.startsWith(m));
+      let totH15 = 0, totH20 = 0, totOtaAmt = 0;
+      document.getElementById('otaLogBody').innerHTML = mOta.length ? mOta.map(x => {
+        totH15 += x.h15; totH20 += x.h20;
+        const amt = Math.round(((x.h15 * 1.5) + (x.h20 * 2.0)) * r.hourlyOta);
+        totOtaAmt += amt;
+        return `<tr><td>${x.date}</td><td>${x.from || '-'}-${x.to || '-'}</td><td>${x.reason}</td><td class="num">${x.h15}</td><td class="num">${x.h20}</td><td class="num">₹${amt}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="delOta('${x.id}')">×</button></td></tr>`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;">No OT entries for selected month</td></tr>';
+      document.getElementById('otaTotalBadge').textContent = `${(totH15 + totH20).toFixed(1)} hrs | ₹${totOtaAmt}`;
+
+      // Tour TA Logs
+      const mTa = state.taLogs.filter(x => x.date && x.date.startsWith(m));
+      let totTaAmt = 0;
+      document.getElementById('taLogBody').innerHTML = mTa.length ? mTa.map(x => {
+        totTaAmt += x.total;
+        return `<tr><td>${x.date}</td><td>${x.place}</td><td class="num">${x.hrs}h (${x.slabPct}%)</td><td class="num">₹${x.taAmt}</td><td class="num">₹${x.convAmt}</td><td class="num">₹${x.total}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="delTa('${x.id}')">×</button></td></tr>`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;">No Tour TA entries for selected month</td></tr>';
+      document.getElementById('taTotalBadge').textContent = `₹${totTaAmt}`;
+
+      // KMA Logs
+      const mKma = state.kmaLogs.filter(x => x.date && x.date.startsWith(m));
+      let totKm = 0, totKmaAmt = 0;
+      document.getElementById('kmaLogBody').innerHTML = mKma.length ? mKma.map(x => {
+        totKm += x.payableKm;
+        const runAmt = Math.round((x.payableKm / 100) * r.kmaRate);
+        const alkAmt = Math.round(((x.alk * 160) / 100) * r.kmaRate);
+        const braAmt = Math.round(x.bra * 2 * r.runHourlyOta);
+        const rowTot = runAmt + alkAmt + braAmt;
+        totKmaAmt += rowTot;
+        return `<tr><td>${x.date}</td><td>${x.train}</td><td>${x.from}-${x.to}</td><td class="num">${x.payableKm}</td><td class="num">${x.alk}d / ${x.bra}h</td><td class="num">₹${rowTot}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="delKma('${x.id}')">×</button></td></tr>`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;">No Mileage trips for selected month</td></tr>';
+      document.getElementById('kmaTotalBadge').textContent = `${totKm} km | ₹${totKmaAmt}`;
+
+      calcIncomeTax();
+    }
+
+    function syncTaxFromCalculators() {
+      const r = getRates();
+      const annualBase = (r.basic + r.daAmt + Math.round(r.basic * 0.20) + r.totalTa) * 12;
+      document.getElementById('taxAnnualSal').value = annualBase;
+      calcIncomeTax();
+      toast('Synced Annual Salary Estimates');
+    }
+
+    function calcIncomeTax() {
+      const sal = parseFloat(document.getElementById('taxAnnualSal').value) || 0;
+      const ot = parseFloat(document.getElementById('taxAnnualOt').value) || 0;
+      const kma = parseFloat(document.getElementById('taxAnnualKma').value) || 0;
+      const ded80c = parseFloat(document.getElementById('taxOld80c').value) || 0;
+      const hraEx = parseFloat(document.getElementById('taxOldHra').value) || 0;
+      const profTax = parseFloat(document.getElementById('taxProfTax').value) || 0;
+
+      // 70% KMA Exemption capped at ₹10,000/month (₹1,20,000/year) u/s 10(14)
+      const kmaExempt = Math.min(Math.round(kma * 0.70), 120000);
+      const grossIncome = sal + ot + kma;
+
+      // NEW REGIME (Standard Deduction ₹75,000; Section 87A rebate up to ₹12,00,000 taxable)
+      const newTaxable = Math.max(0, grossIncome - kmaExempt - 75000);
+      let newTax = 0;
+      if (newTaxable > 1200000) {
+        if (newTaxable > 400000) newTax += Math.min(newTaxable - 400000, 400000) * 0.05;
+        if (newTaxable > 800000) newTax += Math.min(newTaxable - 800000, 400000) * 0.10;
+        if (newTaxable > 1200000) newTax += Math.min(newTaxable - 1200000, 400000) * 0.15;
+        if (newTaxable > 1600000) newTax += Math.min(newTaxable - 1600000, 400000) * 0.20;
+        if (newTaxable > 2000000) newTax += Math.min(newTaxable - 2000000, 400000) * 0.25;
+        if (newTaxable > 2400000) newTax += (newTaxable - 2400000) * 0.30;
+      }
+      newTax = Math.round(newTax * 1.04); // 4% Cess
+
+      // OLD REGIME (Standard Deduction ₹50,000 + 80C/80D + HRA + Prof Tax; 87A up to ₹5,00,000)
+      const oldTaxable = Math.max(0, grossIncome - kmaExempt - 50000 - ded80c - hraEx - profTax);
+      let oldTax = 0;
+      if (oldTaxable > 500000) {
+        if (oldTaxable > 250000) oldTax += Math.min(oldTaxable - 250000, 250000) * 0.05;
+        if (oldTaxable > 500000) oldTax += Math.min(oldTaxable - 500000, 500000) * 0.20;
+        if (oldTaxable > 1000000) oldTax += (oldTaxable - 1000000) * 0.30;
+      }
+      oldTax = Math.round(oldTax * 1.04);
+
+      document.getElementById('resTaxGross').textContent = `₹${grossIncome.toLocaleString('en-IN')}`;
+      document.getElementById('resTaxKmaEx').textContent = `₹${kmaExempt.toLocaleString('en-IN')}`;
+      document.getElementById('resTaxNew').textContent = `₹${newTax.toLocaleString('en-IN')}`;
+      document.getElementById('resTaxOld').textContent = `₹${oldTax.toLocaleString('en-IN')}`;
+
+      const diff = Math.abs(newTax - oldTax);
+      const better = newTax <= oldTax ? 'New Tax Regime' : 'Old Tax Regime';
+      document.getElementById('taxRecommendation').innerHTML =
+        `<strong>Recommendation:</strong> <strong>${better}</strong> saves you <strong>₹${diff.toLocaleString('en-IN')}</strong> annually (New Taxable: ₹${newTaxable.toLocaleString('en-IN')} vs Old Taxable: ₹${oldTaxable.toLocaleString('en-IN')}).`;
+    }
+
+    /* ------------------------------------------------------------------------
+       12. OFFICIAL A4 PRINT / PDF VOUCHERS GENERATOR
+       ------------------------------------------------------------------------ */
+    function renderA4Voucher(type) {
+      currentVoucherType = type;
+      ['ota', 'ta', 'kma'].forEach(t => {
+        document.getElementById(`vBtn${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('active', t === type);
+      });
+
+      const m = document.getElementById('claimMonth').value;
+      const p = state.profile;
+      const r = getRates();
+      const zone = document.getElementById('a4PrintZone');
+
+      const empHeader = `
+        <table class="a4-table">
+          <tr>
+            <td><strong>Name:</strong> ${p.name || '_____________________'}</td>
+            <td><strong>Designation:</strong> ${p.desig || '_____________________'}</td>
+            <td><strong>Month:</strong> ${m}</td>
+          </tr>
+          <tr>
+            <td><strong>Depot / HQ:</strong> ${p.depot || '_____________________'}</td>
+            <td><strong>PF / HRMS / Crew ID:</strong> ${p.empId || '_____________________'}</td>
+            <td><strong>Basic / Level:</strong> ₹${r.basic} (${p.level || '-'})</td>
+          </tr>
+        </table>
+      `;
+
+      if (type === 'ota') {
+        const rows = state.otaLogs.filter(x => x.date && x.date.startsWith(m));
+        let s15 = 0, s20 = 0;
+        const body = rows.length ? rows.map((x, i) => {
+          s15 += x.h15; s20 += x.h20;
+          return `<tr><td class="ctr">${i + 1}</td><td class="ctr">${x.date}</td><td class="ctr">${x.shift || '-'}</td><td class="ctr">${x.from}-${x.to}</td><td>${x.reason}</td><td class="num">${x.h15}</td><td class="num">${x.h20}</td><td></td></tr>`;
+        }).join('') : '<tr><td colspan="8" class="ctr">No entries recorded</td></tr>';
+        const grand = Math.round(((s15 * 1.5) + (s20 * 2.0)) * r.hourlyOta);
+
+        zone.innerHTML = `
+          <div class="a4-head">
+            <h2>INDIAN RAILWAYS — ${p.zone || 'DIVISIONAL OFFICE'}</h2>
+            <h3>OVERTIME ALLOWANCE (OTA) CLAIM VOUCHER — FORM A</h3>
+            <p>(Under HOER Rules, 2005 &amp; Section 132 of Railways Act, 1989)</p>
+          </div>
+          ${empHeader}
+          <table class="a4-table">
+            <thead><tr><th>S.No</th><th>Date</th><th>Shift</th><th>Extra Duty</th><th>Reason</th><th class="num">1.5× Hrs</th><th class="num">2.0× Hrs</th><th>SSE Initial</th></tr></thead>
+            <tbody>${body}<tr><th colspan="5" style="text-align:right;">TOTAL HOURS</th><th class="num">${s15}</th><th class="num">${s20}</th><th></th></tr></tbody>
+          </table>
+          <p><strong>Calculation:</strong> Hourly Rate = ₹${r.hourlyOta}/hr | 1.5× Amt = ₹${Math.round(s15 * 1.5 * r.hourlyOta)} | 2.0× Amt = ₹${Math.round(s20 * 2 * r.hourlyOta)} | <strong>GROSS CLAIM = ₹${grand}/-</strong></p>
+          <p style="margin-top:6px;">Certified that extra hours were actually performed and no Compensatory Rest (CR) has been availed.</p>
+          <div class="a4-sigs">
+            <div><div class="a4-sig-line">Signature of Employee</div></div>
+            <div><div class="a4-sig-line">Signature &amp; Stamp of SSE/JE</div></div>
+            <div><div class="a4-sig-line">Passed for Payment (Accounts)</div></div>
+          </div>
+        `;
+      } else if (type === 'ta') {
+        const rows = state.taLogs.filter(x => x.date && x.date.startsWith(m));
+        let grand = 0;
+        const body = rows.length ? rows.map((x, i) => {
+          grand += x.total;
+          return `<tr><td class="ctr">${i + 1}</td><td class="ctr">${x.date}</td><td>${x.place}</td><td class="num">${x.hrs}h (${x.slabPct}%)</td><td class="num">₹${x.taAmt}</td><td class="num">₹${x.convAmt}</td><td class="num">₹${x.total}</td></tr>`;
+        }).join('') : '<tr><td colspan="7" class="ctr">No Tour TA / Conveyance entries recorded</td></tr>';
+
+        zone.innerHTML = `
+          <div class="a4-head">
+            <h2>INDIAN RAILWAYS — ${p.zone || 'DIVISIONAL OFFICE'}</h2>
+            <h3>TRAVELLING ALLOWANCE (TOUR TA &gt;8 KM) &amp; CONVEYANCE JOURNAL</h3>
+            <p>(As per Indian Railway Establishment Code Vol-II)</p>
+          </div>
+          ${empHeader}
+          <table class="a4-table">
+            <thead><tr><th>S.No</th><th>Date</th><th>From – To Station</th><th class="num">Absence (Slab)</th><th class="num">Tour TA</th><th class="num">Conveyance</th><th class="num">Total (₹)</th></tr></thead>
+            <tbody>${body}<tr><th colspan="6" style="text-align:right;">GROSS CLAIM AMOUNT</th><th class="num">₹${grand}/-</th></tr></tbody>
+          </table>
+          <p>Certified that journeys were performed on official duty beyond 8 km from HQ and no free mess/quarters were availed.</p>
+          <div class="a4-sigs">
+            <div><div class="a4-sig-line">Signature of Employee</div></div>
+            <div><div class="a4-sig-line">Controlling Officer / SSE</div></div>
+            <div><div class="a4-sig-line">Passed for Payment (Accounts)</div></div>
+          </div>
+        `;
+      } else {
+        const rows = state.kmaLogs.filter(x => x.date && x.date.startsWith(m));
+        let totKm = 0, grand = 0;
+        const body = rows.length ? rows.map((x, i) => {
+          totKm += x.payableKm;
+          const amt = Math.round(((x.payableKm + x.alk * 160) / 100) * r.kmaRate + x.bra * 2 * r.runHourlyOta);
+          grand += amt;
+          return `<tr><td class="ctr">${i + 1}</td><td class="ctr">${x.date}</td><td class="ctr">${x.train}</td><td class="ctr">${x.loco || '-'}</td><td class="ctr">${x.from}-${x.to}</td><td class="ctr">${x.on}-${x.off}</td><td class="num">${x.payableKm}</td><td class="num">₹${amt}</td></tr>`;
+        }).join('') : '<tr><td colspan="8" class="ctr">No running mileage entries recorded</td></tr>';
+
+        zone.innerHTML = `
+          <div class="a4-head">
+            <h2>INDIAN RAILWAYS — ${p.zone || 'DIVISIONAL OFFICE'}</h2>
+            <h3>RUNNING STAFF KILOMETRE / MILEAGE ALLOWANCE (KMA) CLAIM</h3>
+            <p>(Compiled from Combined Train Report (CTR) &amp; CMS Records)</p>
+          </div>
+          ${empHeader}
+          <table class="a4-table">
+            <thead><tr><th>S.No</th><th>Date</th><th>Train</th><th>Loco</th><th>Section</th><th>Sign On/Off</th><th class="num">Payable KM</th><th class="num">Amount (₹)</th></tr></thead>
+            <tbody>${body}<tr><th colspan="6" style="text-align:right;">TOTAL KM &amp; GROSS CLAIM</th><th class="num">${totKm} km</th><th class="num">₹${grand}/-</th></tr></tbody>
+          </table>
+          <p><strong>Rate:</strong> ₹${r.kmaRate} per 100 km | 30% Pay Element: ₹${r.runPayElem}. Verified with CMS Sign-On / Sign-Off log.</p>
+          <div class="a4-sigs">
+            <div><div class="a4-sig-line">Signature of Loco Pilot / ALP</div></div>
+            <div><div class="a4-sig-line">Chief Crew Controller (CCC) / CLI</div></div>
+            <div><div class="a4-sig-line">Running Bill / Accounts</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function copyVoucherSummary() {
+      const txt = document.getElementById('a4PrintZone').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Claim Summary Copied!');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `RailCalc_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('JSON Backup Downloaded');
+    }
+  </script>
+</body>
+</html>

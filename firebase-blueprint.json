@@ -1,0 +1,255 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Employee profile and active month/depot preferences for Railway TA & Conveyance Calculator",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "nameHindi": { "type": "string" },
+        "desig": { "type": "string" },
+        "empid": { "type": "string" },
+        "payLevel": { "type": "string", "enum": ["L1-5", "L6-8", "L9-11", "L12-13", "L14+", "CUSTOM"] },
+        "rate": { "type": "integer" },
+        "basic": { "type": "string" },
+        "payScale": { "type": "string" },
+        "branch": { "type": "string" },
+        "hq": { "type": "string" },
+        "division": { "type": "string" },
+        "billUnit": { "type": "string" },
+        "activeMonth": { "type": "string" },
+        "activeDepotId": { "type": "string" },
+        "fareShift": { "type": "string", "enum": ["DAY", "NIGHT"] },
+        "photoUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "nameHindi", "desig", "empid", "payLevel", "rate", "basic", "payScale", "branch", "hq", "division", "activeMonth", "activeDepotId", "fareShift", "createdAt", "updatedAt"]
+    },
+    "TaEntry": {
+      "title": "TaEntry",
+      "description": "Travelling Allowance (GA 31) outward & return journey record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "month": { "type": "string" },
+        "date": { "type": "string" },
+        "km": { "type": "string" },
+        "slab": { "type": "number" },
+        "percent": { "type": "integer", "enum": [0, 30, 70, 100] },
+        "purpose": { "type": "string" },
+        "amount": { "type": "number" },
+        "outTrain": { "type": "string" },
+        "outDep": { "type": "string" },
+        "outArr": { "type": "string" },
+        "outFrom": { "type": "string" },
+        "outTo": { "type": "string" },
+        "retTrain": { "type": "string" },
+        "retDep": { "type": "string" },
+        "retArr": { "type": "string" },
+        "retFrom": { "type": "string" },
+        "retTo": { "type": "string" },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "train": { "type": "string" },
+              "dep": { "type": "string" },
+              "arr": { "type": "string" },
+              "from": { "type": "string" },
+              "to": { "type": "string" }
+            }
+          }
+        },
+        "col11": { "type": "string", "description": "Optional Column 11: Pass No. or Private/Public conveyance distance" },
+        "col12": { "type": "string", "description": "Optional Column 12: Pass No. or Item 20 Schedule of Distance ref" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "month", "date", "km", "slab", "percent", "purpose", "amount", "outTrain", "outDep", "outArr", "outFrom", "outTo", "retTrain", "retDep", "retArr", "retFrom", "retTo", "createdAt", "updatedAt"]
+    },
+    "BreakdownEntry": {
+      "title": "BreakdownEntry",
+      "description": "100% TA breakdown duty entry placed alongside same-date TA journeys in GA 31",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "month": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "vehicle": { "type": "string" },
+        "place": { "type": "string" },
+        "purpose": { "type": "string" },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "month", "date", "time", "vehicle", "place", "purpose", "amount", "createdAt", "updatedAt"]
+    },
+    "ConvEntry": {
+      "title": "ConvEntry",
+      "description": "Conveyance Bill (Anushangik Bill) trip entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "month": { "type": "string" },
+        "date": { "type": "string" },
+        "fromStn": { "type": "string" },
+        "toStn": { "type": "string" },
+        "mode": { "type": "string" },
+        "km": { "type": "string" },
+        "amount": { "type": "number" },
+        "purpose": { "type": "string" },
+        "includeReturn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "month", "date", "fromStn", "toStn", "mode", "km", "amount", "purpose", "includeReturn", "createdAt", "updatedAt"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Daily Railway Duty Diary note",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "tag": { "type": "string", "enum": ["GENERAL", "BREAKDOWN", "NIGHT", "LEAVE", "OTHER"] },
+        "location": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "tag", "location", "note", "createdAt", "updatedAt"]
+    },
+    "DepotList": {
+      "title": "DepotList",
+      "description": "Depot/Station Conveyance Rate List",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "baseFrom": { "type": "string" },
+        "routes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "baseFrom", "routes", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Recent action history entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timeText": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "timeText", "text", "createdAt", "updatedAt"]
+    },
+    "HelpDeskConfig": {
+      "title": "HelpDeskConfig",
+      "description": "Admin-controlled Help Desk settings including official Telegram channel/group invite link",
+      "type": "object",
+      "properties": {
+        "telegramUrl": { "type": "string" },
+        "telegramHandle": { "type": "string" },
+        "adminNotice": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["telegramUrl", "telegramHandle", "adminNotice", "updatedBy", "updatedAt"]
+    },
+    "HelpDeskPrivateConfig": {
+      "title": "HelpDeskPrivateConfig",
+      "description": "Strictly admin-only private mobile/WhatsApp number for forwarding Help Desk inbox messages",
+      "type": "object",
+      "properties": {
+        "privateMobile": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["privateMobile", "updatedBy", "updatedAt"]
+    },
+    "HelpFeedback": {
+      "title": "HelpFeedback",
+      "description": "User-submitted future improvement advice and support messages for admin review",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "category": { "type": "string", "enum": ["FEATURE", "RULE_FIX", "CONVEYANCE", "BUG", "GENERAL"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEW", "REVIEWED", "PLANNED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "userEmail", "category", "message", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "BillUnitMember": {
+      "title": "BillUnitMember",
+      "description": "Non-PII depot Bill Unit membership and last active TA month for depot-wise TA usage tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "billUnit": { "type": "string" },
+        "hq": { "type": "string" },
+        "division": { "type": "string" },
+        "lastTaMonth": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "billUnit", "hq", "division", "lastTaMonth", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores employee profile and active preferences"
+    },
+    "/users/{userId}/taEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/TaEntry" },
+      "description": "User's TA journey entries"
+    },
+    "/users/{userId}/breakdownEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/BreakdownEntry" },
+      "description": "User's breakdown duty entries"
+    },
+    "/users/{userId}/convEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/ConvEntry" },
+      "description": "User's conveyance bill entries"
+    },
+    "/users/{userId}/diaryEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "User's railway duty diary entries"
+    },
+    "/users/{userId}/depotLists/{depotId}": {
+      "schema": { "$ref": "#/entities/DepotList" },
+      "description": "User's custom and default depot conveyance rate lists"
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "User's recent activity history logs"
+    },
+    "/appConfig/helpDesk": {
+      "schema": { "$ref": "#/entities/HelpDeskConfig" },
+      "description": "Admin-managed Help Desk Telegram link and notice"
+    },
+    "/appConfig/helpDeskPrivate": {
+      "schema": { "$ref": "#/entities/HelpDeskPrivateConfig" },
+      "description": "Strictly admin-only private mobile number for Help Desk WhatsApp forwarding"
+    },
+    "/helpFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/HelpFeedback" },
+      "description": "User-submitted future improvement advice and support messages"
+    },
+    "/billUnitMembers/{userId}": {
+      "schema": { "$ref": "#/entities/BillUnitMember" },
+      "description": "Non-PII depot Bill Unit membership for counting app TA users by depot"
+    }
+  }
+}

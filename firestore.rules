@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             ('email' in request.auth.token) &&
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() == 'rnaman28@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() <= 120 &&
+             data.nameHindi is string && data.nameHindi.size() <= 120 &&
+             data.desig is string && data.desig.size() <= 120 &&
+             data.empid is string && data.empid.size() <= 60 &&
+             data.payLevel in ['L1-5', 'L6-8', 'L9-11', 'L12-13', 'L14+', 'CUSTOM'] &&
+             data.rate is int && data.rate >= 1 && data.rate <= 50000 &&
+             data.basic is string && data.basic.size() <= 30 &&
+             data.payScale is string && data.payScale.size() <= 60 &&
+             data.branch is string && data.branch.size() <= 60 &&
+             data.hq is string && data.hq.size() <= 80 &&
+             data.division is string && data.division.size() <= 80 &&
+             (!('billUnit' in data) || (data.billUnit is string && data.billUnit.size() <= 30)) &&
+             data.activeMonth is string && data.activeMonth.size() == 7 &&
+             data.activeDepotId is string && data.activeDepotId.size() >= 1 && data.activeDepotId.size() <= 80 &&
+             data.fareShift in ['DAY', 'NIGHT'] &&
+             (!('photoUri' in data) || data.photoUri == null || (data.photoUri is string && data.photoUri.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTaEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.month is string && data.month.size() == 7 &&
+             data.date is string && data.date.size() == 10 &&
+             data.km is string && data.km.size() <= 16 &&
+             data.slab is number && data.slab >= 0 && data.slab <= 1 &&
+             data.percent is int && data.percent in [0, 30, 70, 100] &&
+             data.purpose is string && data.purpose.size() <= 250 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 50000 &&
+             data.outTrain is string && data.outTrain.size() <= 60 &&
+             data.outDep is string && data.outDep.size() <= 16 &&
+             data.outArr is string && data.outArr.size() <= 16 &&
+             data.outFrom is string && data.outFrom.size() >= 1 && data.outFrom.size() <= 40 &&
+             data.outTo is string && data.outTo.size() >= 1 && data.outTo.size() <= 40 &&
+             data.retTrain is string && data.retTrain.size() <= 60 &&
+             data.retDep is string && data.retDep.size() <= 16 &&
+             data.retArr is string && data.retArr.size() <= 16 &&
+             data.retFrom is string && data.retFrom.size() <= 40 &&
+             data.retTo is string && data.retTo.size() <= 40 &&
+             (!('legs' in data) ||
+              (data.legs is list && data.legs.size() <= 10 &&
+               (data.legs.size() == 0 || data.legs[0] is map))) &&
+             (!('col11' in data) || (data.col11 is string && data.col11.size() <= 80)) &&
+             (!('col12' in data) || (data.col12 is string && data.col12.size() <= 80)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBreakdownEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.month is string && data.month.size() == 7 &&
+             data.date is string && data.date.size() == 10 &&
+             data.time is string && data.time.size() <= 16 &&
+             data.vehicle is string && data.vehicle.size() <= 60 &&
+             data.place is string && data.place.size() >= 1 && data.place.size() <= 80 &&
+             data.purpose is string && data.purpose.size() >= 1 && data.purpose.size() <= 250 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 50000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidConvEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.month is string && data.month.size() == 7 &&
+             data.date is string && data.date.size() == 10 &&
+             data.fromStn is string && data.fromStn.size() >= 1 && data.fromStn.size() <= 50 &&
+             data.toStn is string && data.toStn.size() >= 1 && data.toStn.size() <= 50 &&
+             data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 40 &&
+             data.km is string && data.km.size() <= 16 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 50000 &&
+             data.purpose is string && data.purpose.size() <= 250 &&
+             data.includeReturn is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDiaryEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.date is string && data.date.size() == 10 &&
+             data.tag in ['GENERAL', 'BREAKDOWN', 'NIGHT', 'LEAVE', 'OTHER'] &&
+             data.location is string && data.location.size() <= 150 &&
+             data.note is string && data.note.size() >= 1 && data.note.size() <= 2000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDepotList(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.baseFrom is string && data.baseFrom.size() >= 1 && data.baseFrom.size() <= 30 &&
+             data.routes is list && data.routes.size() <= 200 &&
+             (data.routes.size() == 0 || data.routes[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.timeText is string && data.timeText.size() >= 1 && data.timeText.size() <= 60 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 250 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHelpDeskConfig(data) {
+      return data.telegramUrl is string && data.telegramUrl.size() <= 300 &&
+             (data.telegramUrl == '' ||
+              (data.telegramUrl.matches('^https://t\\.me/[a-zA-Z0-9_/+\\-]+$') &&
+               !data.telegramUrl.matches('^https://t\\.me/\\+?[0-9]{7,15}$'))) &&
+             data.telegramHandle is string && data.telegramHandle.size() <= 80 &&
+             data.adminNotice is string && data.adminNotice.size() <= 500 &&
+             data.updatedBy is string && data.updatedBy.size() <= 120 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHelpDeskPrivateConfig(data) {
+      return data.privateMobile is string &&
+             data.privateMobile.size() <= 16 &&
+             (data.privateMobile == '' || data.privateMobile.matches('^\\+?[0-9]{10,15}$')) &&
+             data.updatedBy is string && data.updatedBy.size() <= 120 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHelpFeedback(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() <= 120 &&
+             data.userEmail is string && data.userEmail.size() <= 120 &&
+             data.category in ['FEATURE', 'RULE_FIX', 'CONVEYANCE', 'BUG', 'GENERAL'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 1500 &&
+             data.status in ['NEW', 'REVIEWED', 'PLANNED'] &&
+             data.adminReply is string && data.adminReply.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBillUnitMember(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.billUnit is string && data.billUnit.size() >= 1 && data.billUnit.size() <= 30 &&
+             data.hq is string && data.hq.size() <= 80 &&
+             data.division is string && data.division.size() <= 80 &&
+             data.lastTaMonth is string && (data.lastTaMonth == '' || data.lastTaMonth.size() == 7) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'nameHindi', 'desig', 'empid',
+                         'payLevel', 'rate', 'basic', 'payScale', 'branch',
+                         'hq', 'division', 'activeMonth', 'activeDepotId',
+                         'fareShift', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'nameHindi', 'desig', 'empid',
+                         'payLevel', 'rate', 'basic', 'payScale', 'branch',
+                         'hq', 'division', 'billUnit', 'activeMonth', 'activeDepotId',
+                         'fareShift', 'photoUri', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'nameHindi', 'desig', 'empid',
+                         'payLevel', 'rate', 'basic', 'payScale', 'branch',
+                         'hq', 'division', 'billUnit', 'activeMonth', 'activeDepotId',
+                         'fareShift', 'photoUri', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /taEntries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'month', 'date', 'km', 'slab', 'percent',
+                           'purpose', 'amount', 'outTrain', 'outDep', 'outArr',
+                           'outFrom', 'outTo', 'retTrain', 'retDep', 'retArr',
+                           'retFrom', 'retTo', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'month', 'date', 'km', 'slab', 'percent',
+                           'purpose', 'amount', 'outTrain', 'outDep', 'outArr',
+                           'outFrom', 'outTo', 'retTrain', 'retDep', 'retArr',
+                           'retFrom', 'retTo', 'legs', 'col11', 'col12', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTaEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidTaEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'month', 'date', 'km', 'slab', 'percent',
+                           'purpose', 'amount', 'outTrain', 'outDep', 'outArr',
+                           'outFrom', 'outTo', 'retTrain', 'retDep', 'retArr',
+                           'retFrom', 'retTo', 'legs', 'col11', 'col12', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /breakdownEntries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'month', 'date', 'time', 'vehicle',
+                           'place', 'purpose', 'amount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'month', 'date', 'time', 'vehicle',
+                           'place', 'purpose', 'amount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBreakdownEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidBreakdownEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'month', 'date', 'time', 'vehicle',
+                           'place', 'purpose', 'amount', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /convEntries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'month', 'date', 'fromStn', 'toStn',
+                           'mode', 'km', 'amount', 'purpose', 'includeReturn',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'month', 'date', 'fromStn', 'toStn',
+                           'mode', 'km', 'amount', 'purpose', 'includeReturn',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidConvEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidConvEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'month', 'date', 'fromStn', 'toStn',
+                           'mode', 'km', 'amount', 'purpose', 'includeReturn', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /diaryEntries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'date', 'tag', 'location', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'date', 'tag', 'location', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDiaryEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidDiaryEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'date', 'tag', 'location', 'note', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /depotLists/{depotId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(depotId);
+        allow create: if isOwner(userId) &&
+                         isValidId(depotId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'baseFrom', 'routes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'baseFrom', 'routes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDepotList(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(depotId) &&
+                         isValidDepotList(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'baseFrom', 'routes', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(depotId);
+      }
+
+      match /activityLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'timeText', 'text', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'timeText', 'text', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidActivityLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+
+    match /appConfig/helpDesk {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               incoming().keys().hasAll(['telegramUrl', 'telegramHandle', 'adminNotice', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['telegramUrl', 'telegramHandle', 'adminNotice', 'updatedBy', 'updatedAt']) &&
+                               isValidHelpDeskConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /appConfig/helpDeskPrivate {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+                               incoming().keys().hasAll(['privateMobile', 'updatedBy', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['privateMobile', 'updatedBy', 'updatedAt']) &&
+                               isValidHelpDeskPrivateConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /helpFeedback/{feedbackId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidId(feedbackId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'NEW' &&
+                       incoming().adminReply == '' &&
+                       incoming().keys().hasAll([
+                         'userId', 'userName', 'userEmail', 'category', 'message',
+                         'status', 'adminReply', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'userName', 'userEmail', 'category', 'message',
+                         'status', 'adminReply', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidHelpFeedback(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(feedbackId) &&
+                       isValidHelpFeedback(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(feedbackId) && resource.data.userId == request.auth.uid);
+    }
+
+    match /billUnitMembers/{userId} {
+      allow get: if (isOwner(userId) && isValidId(userId)) || isAdmin();
+      allow list: if isAdmin() ||
+                     (isSignedIn() &&
+                      exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                      ('billUnit' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
+                      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.billUnit is string &&
+                      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.billUnit.size() > 0 &&
+                      resource.data.billUnit == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.billUnit);
+      allow create, update: if isOwner(userId) &&
+                               isValidId(userId) &&
+                               incoming().keys().hasAll(['userId', 'billUnit', 'hq', 'division', 'lastTaMonth', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['userId', 'billUnit', 'hq', 'division', 'lastTaMonth', 'updatedAt']) &&
+                               isValidBillUnitMember(incoming(), userId);
+      allow delete: if (isOwner(userId) && isValidId(userId)) || isAdmin();
+    }
+  }
+}
